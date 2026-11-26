@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseMob
+  parent: [ BaseMob, MobDamageable ]
   id: MobSlimeWall
   name: slime-wall-name
   description: slime-wall-desc
@@ -7,6 +7,8 @@
   - type: Sprite
     sprite: Structures/Walls/solid.rsi
     state: full
+    noRot: true
   - type: MovementSpeedModifier
     baseWalkSpeed: 0
     baseSprintSpeed: 0
+  - type: SlimeWall

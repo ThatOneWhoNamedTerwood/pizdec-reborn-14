@@ -250,7 +250,7 @@
   id: SlimeWall
   configuration:
     entity: MobSlimeWall
-    forced: true
-    duration: 15
+    forced: false
     inventory: Drop
     transferDamage: true
+    revertOnDeath: true

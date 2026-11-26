@@ -142,6 +142,7 @@
   components:
   - type: Damageable
     damageModifierSet: Moth
+  - type: CanMoveInAir
   - type: ZombieAccentOverride
     accent: zombieMoth
   - type: Speech
