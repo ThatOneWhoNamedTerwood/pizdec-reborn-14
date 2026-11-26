@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseMob
+  id: MobSlimeWall
+  name: slime-wall-name
+  description: slime-wall-desc
+  components:
+  - type: Sprite
+    sprite: Structures/Walls/solid.rsi
+    state: full
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 0
+    baseSprintSpeed: 0

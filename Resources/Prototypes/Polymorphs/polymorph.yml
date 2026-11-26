@@ -249,9 +249,8 @@
 - type: polymorph
   id: SlimeWall
   configuration:
-    entity: WallSolid
+    entity: MobSlimeWall
     forced: true
     duration: 15
     inventory: Drop
-    revertOnDeath: true
     transferDamage: true
