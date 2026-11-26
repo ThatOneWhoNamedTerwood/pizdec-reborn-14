@@ -1,122 +1,108 @@
-# Разведка под реворк рас
+# Разведка под реворк рас (v2, по Resources)
 
-Цель: зафиксировать, где в коде уже есть механики под каждую задумку, а где придётся писать новое. Ничего в игре не менялось.
+Учёл замечания: кибервер трогаем только в части вместимости, тени и станы отложены, всё остальное искал в `Resources`.
 
-## 1. Где живут расы
+## 1. Диета «только мясо» — уже есть
 
-| Что | Путь |
-|---|---|
-| Прототипы рас (мобы + органы) | `Resources/Prototypes/Body/Species/*.yml` |
-| Базовые компоненты рас | `Resources/Prototypes/Body/species_base.yml` |
-| Шаблоны инвентаря | `Resources/Prototypes/InventoryTemplates/*.yml` |
-| Наборы модификаторов урона | `Resources/Prototypes/Damage/ModifierSets/species.yml` |
-| Речевые звуки | `Resources/Prototypes/Voice/speech_sounds.yml` |
-| Кибервер (форк) | `Content.Server/PizReb/Cyberware/*`, `Content.Shared/PizReb/Cyberware/*`, `Resources/Prototypes/PizReb/Cyberware/*` |
+Механика желудка:
 
-Базовая цепочка: `BaseSpeciesMob` → `BaseSpeciesMobNoCrawl` → `BaseSpeciesMobOrganicNoCrawl` → конкретная раса.
-В `BaseSpeciesMobNoCrawl` уже лежат: `MeleeWeapon` (Blunt 5), `Fixtures` (radius 0.35, density 185), `SlowOnDamage`, `DamageVisuals`, `Speech`, `Vocal`, `BodyEmotes`.
-В `BaseSpeciesMobOrganicNoCrawl`: `Barotrauma`, `PassiveDamage` (регенерация), `Temperature`, `TemperatureDamage`, `Satiation`.
+- `StomachComponent.SpecialDigestible` — белый список того, что желудок вообще переваривает.
+- `StomachComponent.IsSpecialDigestibleExclusive` — если `true`, то можно есть **только** то, что проходит список.
+- Проверка: `Content.Shared/Nutrition/EntitySystems/IngestionSystem.cs`, строки ~195–235.
+- Поле у еды: `EdibleComponent.RequiresSpecialDigestion`.
 
-## 2. Готовые рычаги по фичам
+Пример, который ты имел в виду — унатхи:
 
-| Фича | Якорь | Статус |
-|---|---|---|
-| HP / крит | `Destructible.thresholds` в `Resources/Prototypes/Entities/Mobs/base.yml`, `MobState`/`MobThresholds` | готово, правится в YAML |
-| Стамина | `StaminaComponent.BaseCritThreshold` (по умолчанию 100), `Decay`, `Cooldown` | готово, YAML `Stamina: baseCritThreshold` |
-| Скорость | `MovementSpeedModifierComponent` (`BaseWalkSpeed`, `BaseSprintSpeed`, `BaseWeightless*`) | готово, пример — моль |
-| Холод/жара | `TemperatureDamage` (`heatDamageThreshold`, `coldDamageThreshold`, `coldDamage`, `heatDamage`), `TemperatureSpeed` | готово, примеры — рептилия, моль, вульпа |
-| Давление | `BarotraumaComponent` (`HasImmunity`, `HighPressureMultiplier`, `LowPressureMultiplier`) | готово флагом `HasImmunity` |
-| Урон/сопротивления | `Damageable.damageModifierSet` → `species.yml` (`coefficients`) | готово; набор `Slime` уже есть |
-| Ближний бой | `MeleeWeaponComponent.damage.types` на мобе (Blunt 5 / Slash 5 у рептилии) | готово, типы урона настраиваются |
-| Отталкивание и стан-урон с руки | `CyberwareSystem` (`PushOnHit`, `PushStrength`, `StaminaDamage` через `SharedStaminaSystem`/`ThrowingSystem`) | механика есть в киберверe, выносится в расовый компонент |
-| Разброс оружия | `GunSpreadModifierComponent.Spread` + `GunSpreadModifierSystem` (`GunGetAmmoSpreadEvent`) | готово; пример применения — `CyberwareGunSystem` |
-| Иммунитет к давлению/кислороду | `Barotrauma.HasImmunity`, `Respirator.damage` | готово |
-| Имплант-лимит | `CyberwareComponent.Capacity` (35), `BrainLoad`; ролл 35..73 в `CyberwareSystem.OnMapInit` | готово, диапазон надо сделать расовым |
-| Киберпсихоз | `CyberpsychosisSystem`, `CyberpsychosisComponent`, порог `BrainLoad > Capacity` | готово, нужен флаг «не подвержен» |
-| Урон от имплантов | `CyberwareComponent.Heat`, тик в `CyberwareSystem` | готово, настраивается |
-| Действия/абилки | `SharedActionsSystem.AddAction`, примеры: `IpcSystem`, `DragonSystem`; магазин — `Content.Server/Store/Systems/*` | готово, магазин абилок реализуем через `StoreSystem` |
-| DoAfter | `DoAfterArgs.Delay` (public), `DoAfterAttemptEvent<T>` | нет общего множителя, нужен один хук в `DoAfterSystem.TryStartDoAfter` |
-| Скорострельность | `GunComponent.FireRate`, `FireRateModified` | готово, но общего модификатора на стрелка нет — нужен аналог spread-модификатора |
-| Дальность обзора | `EyeComponent.PvsScale`, `Zoom` (Robust) | готово |
-| Размер | `SpriteComponent.Scale` + `Fixtures` radius | готово технически, прецедента в расах нет |
-| Речь и эмоции | `Speech.speechSounds`, `Vocal.emoteSounds` + `speech_sounds.yml` | готово |
-| Голод/жажда | `Satiation` с прототипами (`NormalSatiationHunger` и т.д.) | готово, но диеты «только мясо» нет |
-| Невидимость | `StealthComponent` (`ExamineThreshold`, `Visibility`) + `SharedCardboardBoxSystem` | частично: привязки к свету нет |
+```
+id: OrganReptilianStomach
+- type: Stomach
+  specialDigestible:
+    tags:
+    - Fruit
+    - ReptilianFood
+    - Meat
+    - Pill
+    - Crayon
+    - Paper
+```
 
-## 3. Чего в коде нет и что писать
+Тег `Meat` объявлен в `Resources/Prototypes/tags.yml` и проставлен мясным прототипам (`Resources/Prototypes/Entities/Objects/Consumable/Food/meat.yml` и др.).
 
-1. **Расовый профиль одним компонентом.** Предлагаю `SpeciesTraitsComponent` с полями под всё: типы и величина урона с руки, отталкивание, стан-урон, множитель разброса, множитель скорострельности, множитель DoAfter, бонус PVS, диапазон имплант-капацити, флаг «без киберпсихоза», диета, порог пепла, множитель размера. Иначе по каждой фиче придётся править десяток мест.
-2. **Диета «только мясо».** В коде нет `FoodType`. Вариант: тег `Meat` на мясных прототипах + `DietComponent` с белым списком и хук в `IngestionSystem` до поедания.
-3. **Пепел при >500 ожогов.** Новый систем: слушает изменение урона, при превышении порога спавнит `Ash` (прототип уже есть, используется крематорием) и удаляет тело.
-4. **Невидимость в тени.** Нужен серверный расчёт освещённости. Точного API «свет в точке» на сервере нет; рабочая аппроксимация — искать активные `PointLight` в радиусе и считать тайл тёмным. Дальше — `StealthComponent` и запрет клика.
-5. **Глобальный множитель DoAfter.** Один хук в `DoAfterSystem.TryStartDoAfter` + компонент. Пример изменения времени уже есть в `ImpairedMobilitySystem` (там `GetStandUpTimeEvent`).
-6. **Множитель скорости стрельбы от расы.** По аналогии с `GunSpreadModifierComponent`: компонент на оружии или модификатор `FireRateModified` через событие пересчёта.
-7. **Смена типа урона с руки (унатх).** `MeleeWeaponComponent.Damage` меняется в рантайме; переключение — экшеном (`ActionPrototype`) или отдельным компонентом с двумя профилями.
-8. **Стена слаймолюда.** Ближайший якорь — `PolymorphSystem` (`Content.Server/Polymorph/Systems`); либо отдельная сущность-стена и подмена тела. Полиморф проще.
-9. **Дольше лежать в стане (КПБ).** `KnockDownAttemptEvent` только отменяет, длительность не множит. Нужен либо компонент, который при получении стана добавляет сверху `Knockdown`, либо маленькая правка `SharedStunSystem`.
+Флорану достаточно своего желудка с `specialDigestible: tags: [Meat]` и `IsSpecialDigestibleExclusive: true`. Новый код не нужен, только прототип органа/желудка.
 
-## 4. Матрица по расам
+## 2. Сгорание в пепел — уже есть
 
-### Хуманы
-- Имплант-капацити 90–135: сейчас ролл 35..73 в `CyberwareSystem.OnMapInit`. Нужен расовый диапазон.
-- Всё остальное — дефолт.
+`Resources/Prototypes/Entities/Mobs/base.yml`, `BaseMobDestructible`:
 
-### Унатхи
-- Урон с руки 15–20, переключение режущий/тупой: `MeleeWeapon.damage.types` + экшен.
-- Отталкивание + 8 стан-урона: `MeleeHitEvent` + `ThrowingSystem` + `SharedStaminaSystem` (готовые примеры в `CyberwareSystem`).
-- Скорость/HP/стамина выше среднего: `MovementSpeedModifier`, `Destructible.thresholds`, `Stamina.BaseCritThreshold`.
-- Огромный разброс: `GunSpreadModifierComponent` на всё оружие в руках (как в `CyberwareGunSystem`).
-- Быстро мёрзнут: `TemperatureDamage.coldDamageThreshold`/`coldDamage` + `TemperatureSpeed`.
-- Большие: `Sprite.Scale` + радиус фикстуры.
+```
+- type: Destructible
+  thresholds:
+  - trigger: !type:DamageTypeTrigger
+      damageType: Heat
+      damage: 1500
+    behaviors:
+    - !type:SpawnEntitiesBehavior
+      spawnInContainer: true
+      spawn:
+        Ash: { min: 1, max: 1 }
+    - !type:BurnBodyBehavior
+    - !type:PlaySoundBehavior
+```
 
-### Моли
-- Мало HP: `Destructible.thresholds`.
-- 300 стамины: `Stamina.BaseCritThreshold`.
-- Скорость и космос: `MovementSpeedModifier` (`BaseWeightless*` — уже используется молью).
+То есть система «умер от ожогов — стал пеплом» уже собрана из `Destructible` + поведений. Флорану надо переопределить порог на 500 (свой список thresholds в прототипе расы), код не требуется.
 
-### Слаймолюды
-- Регенерация: `PassiveDamage` (базовая регенерация уже есть, усилить).
-- Стена: `PolymorphSystem`.
-- Сопротивления: набор `Slime` в `species.yml` уже даёт Blunt 0.6 / Slash 1.2 / Piercing 1.2 / Cold 1.5 / Poison 0.8 — под ТЗ правится коэффициентами.
-- Давление «похуй»: `Barotrauma.HighPressureMultiplier`/`LowPressureMultiplier` или `HasImmunity`.
+## 3. Система превращения — есть
 
-### Таяраны / Вульпканины
-- Пока только звуки: `Speech.speechSounds`, `Vocal.emoteSounds`, `BodyEmotes`.
-- У вульп есть готовые коэффициенты Heat 1.3 / Cold 0.65 в `species.yml`.
+- Прототипы: `Resources/Prototypes/Polymorphs/polymorph.yml` (и `admin.yml`).
+- Код: `Content.Server/Polymorph/Systems/PolymorphSystem.cs`, `.Map.cs`.
+- Поля конфигурации: `entity`, `forced`, `duration`, `inventory: Drop/None`, `revertOnCrit`, `revertOnDeath`, `transferName`, `transferDamage`, звуки входа/выхода.
 
-### КПБ
-- Давление: `Barotrauma.HasImmunity`.
-- Замерзание/перегрев: узкий диапазон `TemperatureDamage` + `TemperatureSpeed`.
-- Без киберпсихоза и лимита: флаг в новом компоненте, проверка в `CyberpsychosisSystem.OnCyberwareChanged`, капацити не ограничивать.
-- Урон от имплантов: `CyberwareComponent.Heat` + тик `CyberwareSystem`.
-- Магазин абилок: `StoreSystem` (есть UI и листинги) либо `SharedActionsSystem`.
-- Медленный: `MovementSpeedModifier`; DoAfter ×0.75 — новый хук; медленная стрельба — модификатор `FireRate`.
-- 60 стамины: `Stamina.BaseCritThreshold`; дольше в стане — отдельный хук.
+Стена слаймолюда делается как `polymorph` в сущность-стену с `duration` и `revertOnDeath/OnCrit`. Отдельный код не нужен, если стена — обычная сущность.
 
-### Флоране
-- Имплант-лимит 20–50: расовый диапазон капацити.
-- Иммунитет к токсинам: коэффициент `Poison: 0` в своём наборе.
-- Скорость: `MovementSpeedModifier`.
-- Обзор +2–3 тайла: `EyeComponent.PvsScale`.
-- Невидимость в тени: новый систем (см. п. 3.4).
-- Огонь 300% и пепел при >500: коэффициент `Heat: 3.0` + систем пепла.
-- Только мясо: `DietComponent` + теги.
-- Чуть выше: `Sprite.Scale` и радиус фикстуры.
+## 4. Готовые Actions — есть
 
-## 5. Риски
+- Каталог: `Resources/Prototypes/Actions/*.yml` (двадцать с лишним файлов).
+- Примеры под задачу: `ActionChangelingTransform` (полиморф), `ActionChangelingStore` (магазин), `ActionChangelingStasis`, способности дракона/ниндзя.
+- Выдача: `SharedActionsSystem.AddAction` (примеры — `Content.Server/Corvax/Ipc/IpcSystem.cs`, `Content.Server/Dragon/DragonSystem.cs`).
+- Магазин абилок КПБ: `Content.Shared/Store/Components/StoreComponent.cs`, `Content.Server/Store/Systems/*`, клиент `Content.Client/Store/StoreMenu.xaml`. То есть «выбрать 2–3 абилки» — это `Store` с листингами, а не новая система.
 
-- **Апстрим.** Чем больше правок в `species_base.yml` и общих системах (`DoAfterSystem`, `SharedStunSystem`, `CyberwareSystem`), тем дороже мержи. Предпочтение — новые компоненты и подписки на события.
-- **Инвентарь.** Шаблоны уже расовые (`InventoryTemplates/*.yml`), четырёхрукие возможны, но UI-сетка `uiWindowPos` в шаблоне должна совпадать с реальным числом слотов.
-- **Размер.** `Sprite.Scale` меняет вид, но не коллизию; при увеличении унатхов нужно править `Fixtures`, иначе они будут «проходить» сквозь углы.
-- **Кибервер.** Капацити роллится на `MapInit`; если расовый диапазон задавать компонентом, его надо ставить до `MapInit` (в прототипе расы), иначе ролл будет дефолтным.
-- **Стан и DoAfter** — самые инвазивные места: один хук в каждом, но они общие для всей игры.
+## 5. Разброс и скорострельность
 
-## 6. Предлагаемый порядок
+- Разброс: `GunSpreadModifierComponent.Spread` + `GunSpreadModifierSystem`, событие `GunGetAmmoSpreadEvent`.
+- Скорострельность: `GunComponent.FireRateModified` пересчитывается в `SharedGunSystem.RefreshModifiers`, событие `GunRefreshModifiersEvent` (файл `Content.Shared/Weapons/Ranged/Events/GunRefreshModifiersEvent.cs`).
+- Образец того, как навешивать модификатор на оружие в руках: `Content.Server/PizReb/Cyberware/CyberwareGunSystem.cs` (берём только паттерн подписки на смену оружия, не саму киберверную логику).
+- Готового `GunFireRateModifierComponent` нет — по аналогии со spread его надо добавить.
 
-1. Данные без кода: сопротивления, HP, стамина, скорость, температура, давление, разброс (модификатор на оружии), звуки. Это уже даёт 70% различий.
-2. `SpeciesTraitsComponent` + расовый капацити и флаг киберпсихоза.
-3. DoAfter-множитель и множитель скорострельности (два маленьких хука).
-4. Унатхи: переключение урона, отталкивание, стан-урон с руки.
-5. Флоране: диета, пепел, невидимость в тени.
-6. КПБ: магазин абилок.
-7. Слаймолюды: стена через полиморф.
+## 6. Коллизии и размер — прецеденты есть
+
+Радиусы фикстур у мобов разные:
+
+- курица/коза/свинья — `0.35`;
+- корова — `0.40` (`Resources/Prototypes/Entities/Mobs/NPCs/Farm/cow.yml`);
+- пчела — `0.1`, бабочка/таракан — `0.2`, хомяк — `0.2`.
+
+То есть менять радиус человекоподобному — не изобретение. Для визуального размера в спрайтах уже используется `scale:` (пока в слоях, например `- scale: -1,1`); компонентный `Sprite.Scale` надо проверить отдельно.
+
+## 7. Прочее, что подтвердилось
+
+- Давление: `BarotraumaComponent.HasImmunity`, `HighPressureMultiplier`, `LowPressureMultiplier`.
+- Обзор: `EyeComponent.PvsScale`.
+- Температура: `TemperatureDamage` + `TemperatureSpeed` (примеры — рептилия, моль, вульпа).
+- Сопротивления: `Resources/Prototypes/Damage/ModifierSets/species.yml`, набор `Slime` уже есть.
+- Имплант-вместимость: `CyberwareComponent.Capacity`, `BrainLoad`; ролл `35..73` в `CyberwareSystem.OnMapInit`. Больше из кибервера ничего не берём.
+
+## 8. Что осталось нерешённым
+
+1. **DoAfter-множитель.** `DoAfter.Args.Delay` — обычное поле, и в `SharedDoAfterSystem.Update.cs` сравнение идёт по `time - StartTime >= Args.Delay`, то есть увеличить задержку на ходу можно. Событие `DoAfterAttemptEvent<TEvent>` даёт доступ к `DoAfter`, но оно типизировано под конкретный `TEvent`, поэтому подписка «на всё» неудобна. Варианты: один хук в `SharedDoAfterSystem.TryStartDoAfter` с множителем из расового компонента (аккуратно, но правка апстрима) либо скан `DoAfterComponent` раз в тик (костыль, зато без правок).
+2. **Скорострельность от расы.** Нужен компонент-аналог spread, иначе придётся на каждое оружие вешать модификатор вручную.
+3. **Размер.** Проверить, работает ли `scale:` на уровне `Sprite`-компонента, а не слоя; иначе масштабировать через слой/костюм.
+4. **Тень, станы** — отложены по твоему решению.
+
+## 9. Порядок, который теперь вырисовывается
+
+1. Данные: сопротивления, HP, стамина, скорость, температуры, давление, обзор.
+2. Диета флорану (желудок + тег `Meat`), пепел (порог 500 в `Destructible`).
+3. Имплант-вместимость по расам (диапазоны в ролле).
+4. Унатхи: переключение урона через actions, отталкивание и стан-урон с руки.
+5. КПБ: магазин абилок на `Store`, разброс/скорострельность через модификаторы на оружии, DoAfter-множитель.
+6. Слаймолюды: стена через `polymorph`.
