@@ -1,0 +1,15 @@
+- type: entity
+  parent: BaseActionPolymorph
+  id: ActionSlimeWall
+  name: slime-wall-action-name
+  description: slime-wall-action-desc
+  components:
+  - type: Action
+    useDelay: 60
+  - type: Sprite
+    sprite: Structures/Walls/solid.rsi
+    layers:
+    - state: full
+  - type: InstantAction
+    event: !type:PolymorphActionEvent
+      protoId: SlimeWall

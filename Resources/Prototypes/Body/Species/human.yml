@@ -94,6 +94,9 @@
   id: MobHuman
   name: Urist McHands
   components:
+  - type: Cyberware
+    capacityMin: 90
+    capacityMax: 135
   - type: Butcherable
     spawned:
     - id: FoodMeatHuman

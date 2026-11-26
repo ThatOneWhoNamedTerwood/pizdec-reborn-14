@@ -51,7 +51,7 @@ public sealed partial class CyberwareSystem : EntitySystem
     {
         if (!ent.Comp.CapacityRolled)
         {
-            ent.Comp.Capacity = _random.Next(35, 73);
+            ent.Comp.Capacity = _random.Next(ent.Comp.CapacityMin, ent.Comp.CapacityMax + 1);
             ent.Comp.CapacityRolled = true;
             Dirty(ent.Owner, ent.Comp);
         }

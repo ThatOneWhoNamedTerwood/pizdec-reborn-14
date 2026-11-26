@@ -246,3 +246,12 @@
     forced: true
     polymorphPopup: null
     exitPolymorphPopup: null
+- type: polymorph
+  id: SlimeWall
+  configuration:
+    entity: WallSolid
+    forced: true
+    duration: 15
+    inventory: Drop
+    revertOnDeath: true
+    transferDamage: true

@@ -170,7 +170,16 @@
     emoteSounds: UnisexMoth
   - type: BodyEmotes
     soundsId: MothBodyEmotes
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      75: Critical
+      150: Dead
+  - type: Stamina
+    baseCritThreshold: 300
   - type: MovementSpeedModifier
+    baseWalkSpeed: 3.1
+    baseSprintSpeed: 5.6
     baseWeightlessAcceleration: 1.5 # Move around more easily in space.
     baseWeightlessFriction: 1
     baseWeightlessModifier: 1

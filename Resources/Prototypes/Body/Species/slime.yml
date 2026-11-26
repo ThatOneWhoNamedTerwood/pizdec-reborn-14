@@ -127,10 +127,10 @@
     - Alive
     damage:
       types:
-        Heat: -0.14
-        Blunt: -0.05
-        Piercing: -0.05
-        Slash: -0.05
+        Heat: -0.42
+        Blunt: -0.15
+        Piercing: -0.15
+        Slash: -0.15
   - type: DamageVisuals
     damageOverlayGroups:
       Brute:
@@ -144,6 +144,8 @@
       - ReagentId: Slime
         Quantity: 600
   - type: Barotrauma
+    highPressureMultiplier: 0.5
+    lowPressureMultiplier: 0.5
     damage:
       types:
         Blunt: 0.50 #per second, scales with pressure and other constants.

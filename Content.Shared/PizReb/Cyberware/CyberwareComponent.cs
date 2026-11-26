@@ -8,6 +8,12 @@ namespace Content.Shared.PizReb.Cyberware;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class CyberwareComponent : Component
 {
+    [DataField]
+    public int CapacityMin = 35;
+
+    [DataField]
+    public int CapacityMax = 73;
+
     [AutoNetworkedField]
     public int Capacity = 35;
 
