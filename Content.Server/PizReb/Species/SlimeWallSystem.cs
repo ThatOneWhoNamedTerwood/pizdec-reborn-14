@@ -1,4 +1,5 @@
 using Content.Shared.Actions;
+using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.PizReb.Species;
@@ -31,7 +32,9 @@ public sealed partial class SlimeWallSystem : EntitySystem
 
     private void OnWallInit(Entity<SlimeWallComponent> ent, ref MapInitEvent args)
     {
-        if (TryComp<TransformComponent>(ent.Owner, out var xform))
-            _transform.AnchorEntity(ent.Owner, xform);
+        if (!TryComp<TransformComponent>(ent.Owner, out var xform))
+            return;
+
+        _transform.SetCoordinates(ent.Owner, xform, xform.Coordinates.SnapToGrid(EntityManager));
     }
 }
