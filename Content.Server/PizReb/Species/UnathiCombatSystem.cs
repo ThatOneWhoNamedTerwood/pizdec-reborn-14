@@ -33,7 +33,7 @@ public sealed partial class UnathiCombatSystem : EntitySystem
         if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee))
             SetStance(ent.Owner, melee, true);
 
-        _alerts.ShowAlert(ent.Owner, "UnathiStance", 1);
+        _alerts.ShowAlert(ent.Owner, "UnathiStance", 2);
     }
 
     private void OnToggle(Entity<UnathiCombatComponent> ent, ref UnathiToggleAlertEvent args)
@@ -43,7 +43,7 @@ public sealed partial class UnathiCombatSystem : EntitySystem
             SetStance(ent.Owner, melee, ent.Comp.Slashing);
 
         Dirty(ent.Owner, ent.Comp);
-        _alerts.ShowAlert(ent.Owner, "UnathiStance", (short) (ent.Comp.Slashing ? 1 : 0));
+        _alerts.ShowAlert(ent.Owner, "UnathiStance", (short) (ent.Comp.Slashing ? 2 : 1));
         args.Handled = true;
     }
 

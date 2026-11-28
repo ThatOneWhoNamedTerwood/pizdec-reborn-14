@@ -4,7 +4,8 @@
   - /Textures/Interface/Actions/harm.png
   - sprite: /Textures/Interface/Actions/changeling.rsi
     state: armblade
-  maxSeverity: 1
+  minSeverity: 1
+  maxSeverity: 2
   clickEvent: !type:UnathiToggleAlertEvent
   name: alerts-unathi-stance-name
   description: alerts-unathi-stance-desc
