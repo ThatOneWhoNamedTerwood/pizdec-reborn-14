@@ -1,2 +1,2 @@
-unathi-toggle-name = Сменить хватку
-unathi-toggle-desc = Переключить урон с режущего на тупой и обратно.
+alerts-unathi-stance-name = Стойка
+alerts-unathi-stance-desc = Нажмите, чтобы переключить когти и кулаки.

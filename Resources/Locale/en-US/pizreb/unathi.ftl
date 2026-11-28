@@ -1,2 +1,2 @@
-unathi-toggle-name = Switch grip
-unathi-toggle-desc = Toggle between slashing and blunt unarmed damage.
+alerts-unathi-stance-name = Stance
+alerts-unathi-stance-desc = Click to switch between claws and fists.

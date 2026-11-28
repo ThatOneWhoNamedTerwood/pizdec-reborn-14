@@ -1,3 +1,4 @@
+using Content.Shared.Alert;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -9,11 +10,12 @@ using Content.Shared.Weapons.Melee;
 namespace Content.Server.PizReb.Species;
 
 /// <summary>
-/// Grants species-specific actions and applies their initial state on spawn.
+/// Grants species-specific alerts and applies their initial state on spawn.
 /// Only one system may subscribe to HumanoidProfileComponent.ComponentStartup.
 /// </summary>
 public sealed partial class SpeciesTraitsSystem : EntitySystem
 {
+    [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
 
     public override void Initialize()
@@ -31,8 +33,16 @@ public sealed partial class SpeciesTraitsSystem : EntitySystem
                 break;
             case "Reptilian":
                 EnsureComp<UnathiCombatComponent>(ent.Owner);
+                var trait = EnsureComp<SpeciesGunTraitComponent>(ent.Owner);
+                trait.SpreadMultiplier = 3f;
+                trait.FireRateMultiplier = 0.6f;
                 ApplyUnathiDamage(ent.Owner, true);
-                _actions.AddAction(ent.Owner, "ActionUnathiToggleDamage");
+                _alerts.ShowAlert(ent.Owner, "UnathiStance");
+                break;
+            case "Ipc":
+                var ipcTrait = EnsureComp<SpeciesGunTraitComponent>(ent.Owner);
+                ipcTrait.SpreadMultiplier = 1f;
+                ipcTrait.FireRateMultiplier = 0.6f;
                 break;
         }
     }

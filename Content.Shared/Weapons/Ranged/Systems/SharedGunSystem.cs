@@ -568,6 +568,14 @@ public abstract partial class SharedGunSystem : EntitySystem
             return;
 
         var comp = gun.Comp;
+
+        Content.Shared.PizReb.Species.SpeciesGunTraitComponent? speciesTrait = null;
+        TryComp(Transform(gun).ParentUid, out speciesTrait);
+
+        var fireRate = comp.FireRate;
+        if (speciesTrait != null)
+            fireRate *= speciesTrait.FireRateMultiplier;
+
         var ev = new GunRefreshModifiersEvent(
             (gun, comp),
             comp.SoundGunshot,
@@ -577,7 +585,7 @@ public abstract partial class SharedGunSystem : EntitySystem
             comp.MaxAngle,
             comp.MinAngle,
             comp.ShotsPerBurst,
-            comp.FireRate,
+            fireRate,
             comp.ProjectileSpeed
         );
 
@@ -635,6 +643,13 @@ public abstract partial class SharedGunSystem : EntitySystem
         {
             comp.ProjectileSpeedModified = ev.ProjectileSpeed;
             DirtyField(gun, nameof(GunComponent.ProjectileSpeedModified));
+        }
+
+        if (speciesTrait != null && !MathHelper.CloseTo(speciesTrait.SpreadMultiplier, 1f))
+        {
+            comp.AngleIncreaseModified *= speciesTrait.SpreadMultiplier;
+            comp.MinAngleModified *= speciesTrait.SpreadMultiplier;
+            comp.MaxAngleModified *= speciesTrait.SpreadMultiplier;
         }
     }
 

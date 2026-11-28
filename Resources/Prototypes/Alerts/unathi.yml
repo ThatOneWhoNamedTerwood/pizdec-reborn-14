@@ -1,0 +1,6 @@
+- type: alert
+  id: UnathiStance
+  icons: [ /Textures/Interface/Actions/harm.png ]
+  clickEvent: !type:UnathiToggleAlertEvent
+  name: alerts-unathi-stance-name
+  description: alerts-unathi-stance-desc

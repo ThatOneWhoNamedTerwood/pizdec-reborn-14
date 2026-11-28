@@ -1,3 +1,4 @@
+using Content.Shared.Alert;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
@@ -9,8 +10,7 @@ using Content.Shared.Weapons.Melee.Events;
 namespace Content.Server.PizReb.Species;
 
 /// <summary>
-/// Unathi unarmed combat: damage type toggle, push and stamina damage.
-/// Gun spread is handled by CyberwareGunSystem (single subscription owner for gun equip events).
+/// Unathi unarmed combat: damage type toggle via status alert, push and stamina damage.
 /// </summary>
 public sealed partial class UnathiCombatSystem : EntitySystem
 {
@@ -21,11 +21,11 @@ public sealed partial class UnathiCombatSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<UnathiCombatComponent, UnathiToggleDamageEvent>(OnToggle);
+        SubscribeLocalEvent<UnathiCombatComponent, UnathiToggleAlertEvent>(OnToggle);
         SubscribeLocalEvent<UnathiCombatComponent, MeleeHitEvent>(OnMeleeHit);
     }
 
-    private void OnToggle(Entity<UnathiCombatComponent> ent, ref UnathiToggleDamageEvent args)
+    private void OnToggle(Entity<UnathiCombatComponent> ent, ref UnathiToggleAlertEvent args)
     {
         ent.Comp.Slashing = !ent.Comp.Slashing;
         if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee))
@@ -66,10 +66,4 @@ public sealed partial class UnathiCombatSystem : EntitySystem
             _throwing.TryThrow(target, direction.Normalized(), ent.Comp.PushStrength, ent.Owner, pushbackRatio: 0f);
         }
     }
-}
-
-[RegisterComponent]
-public sealed partial class UnathiGunSpreadComponent : Component
-{
-    public float Original = 1f;
 }

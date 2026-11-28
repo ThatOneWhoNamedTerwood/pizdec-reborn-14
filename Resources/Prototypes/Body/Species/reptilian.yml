@@ -177,18 +177,18 @@
     baseCritThreshold: 120
   - type: TemperatureDamage
     heatDamageThreshold: 321.15
-    coldDamageThreshold: 295
+    coldDamageThreshold: 296
     coldDamage:
       types:
-        Cold : 0.4 #per second, scales with temperature & other constants
+        Cold : 1.2 #per second, scales with temperature & other constants
     heatDamage:
       types:
         Heat : 1.5 #per second, scales with temperature & other constants
   - type: TemperatureSpeed
     thresholds:
-      305: 0.9
-      300: 0.8
-      295: 0.7
+      300: 0.9
+      296: 0.8
+      290: 0.7
   - type: Wagging
 
 - type: entity

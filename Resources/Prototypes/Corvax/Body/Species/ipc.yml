@@ -254,19 +254,18 @@
 ###
   - type: Temperature
   - type: TemperatureDamage
-    heatDamageThreshold: 305
-    coldDamageThreshold: 288
+    heatDamageThreshold: 320
+    coldDamageThreshold: 280
     coldDamage:
       types:
         Cold: 0.5 #per second, scales with temperature & other constants
     heatDamage:
       types:
-        Heat: 1.5 #per second, scales with temperature & other constants
+        Heat: 0.4 #per second, scales with temperature & other constants
   - type: TemperatureSpeed
     thresholds:
-      300: 0.9
-      293: 0.8
-      285: 0.7
+      275: 0.8
+      265: 0.7
   - type: ThermalRegulator
     metabolismHeat: 800
     radiatedHeat: 100
