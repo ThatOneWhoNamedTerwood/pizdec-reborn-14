@@ -158,6 +158,12 @@
     emoteSounds: MaleReptilian
   - type: BodyEmotes
     soundsId: ReptilianBodyEmotes
+  - type: SpeciesTrait
+    spreadMultiplier: 3
+    fireRateMultiplier: 0.6
+    walkSpeedMultiplier: 1.05
+    sprintSpeedMultiplier: 1.05
+    vacuumColdDamage: 1.5
   - type: Damageable
     damageModifierSet: Scale
   - type: MeleeWeapon
@@ -180,7 +186,7 @@
     coldDamageThreshold: 296
     coldDamage:
       types:
-        Cold : 1.2 #per second, scales with temperature & other constants
+        Cold : 0.4 #per second, scales with temperature & other constants
     heatDamage:
       types:
         Heat : 1.5 #per second, scales with temperature & other constants

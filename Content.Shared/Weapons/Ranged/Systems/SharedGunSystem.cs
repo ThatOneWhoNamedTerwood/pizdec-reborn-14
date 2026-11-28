@@ -569,7 +569,7 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         var comp = gun.Comp;
 
-        Content.Shared.PizReb.Species.SpeciesGunTraitComponent? speciesTrait = null;
+        Content.Shared.PizReb.Species.SpeciesTraitComponent? speciesTrait = null;
         TryComp(Transform(gun).ParentUid, out speciesTrait);
 
         var fireRate = comp.FireRate;

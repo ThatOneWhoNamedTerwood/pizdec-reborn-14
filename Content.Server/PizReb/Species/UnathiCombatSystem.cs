@@ -6,14 +6,16 @@ using Content.Shared.PizReb.Species;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
+using Robust.Shared.Audio;
 
 namespace Content.Server.PizReb.Species;
 
 /// <summary>
-/// Unathi unarmed combat: damage type toggle via status alert, push and stamina damage.
+/// Unathi unarmed combat: claws/fists toggle via status alert, push and stamina damage.
 /// </summary>
 public sealed partial class UnathiCombatSystem : EntitySystem
 {
+    [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -21,20 +23,31 @@ public sealed partial class UnathiCombatSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<UnathiCombatComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<UnathiCombatComponent, UnathiToggleAlertEvent>(OnToggle);
         SubscribeLocalEvent<UnathiCombatComponent, MeleeHitEvent>(OnMeleeHit);
+    }
+
+    private void OnStartup(Entity<UnathiCombatComponent> ent, ref ComponentStartup args)
+    {
+        if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee))
+            SetStance(ent.Owner, melee, true);
+
+        _alerts.ShowAlert(ent.Owner, "UnathiStance", 1);
     }
 
     private void OnToggle(Entity<UnathiCombatComponent> ent, ref UnathiToggleAlertEvent args)
     {
         ent.Comp.Slashing = !ent.Comp.Slashing;
         if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee))
-            SetDamage(ent.Owner, melee, ent.Comp.Slashing);
+            SetStance(ent.Owner, melee, ent.Comp.Slashing);
+
         Dirty(ent.Owner, ent.Comp);
+        _alerts.ShowAlert(ent.Owner, "UnathiStance", (short) (ent.Comp.Slashing ? 1 : 0));
         args.Handled = true;
     }
 
-    private void SetDamage(EntityUid uid, MeleeWeaponComponent melee, bool slashing)
+    private void SetStance(EntityUid uid, MeleeWeaponComponent melee, bool slashing)
     {
         melee.Damage = new DamageSpecifier
         {
@@ -43,6 +56,10 @@ public sealed partial class UnathiCombatSystem : EntitySystem
                 [slashing ? "Slash" : "Blunt"] = FixedPoint2.New(17),
             },
         };
+        melee.Animation = slashing ? "WeaponArcClaw" : "WeaponArcFist";
+        melee.HitSound = slashing
+            ? new SoundCollectionSpecifier("AlienClaw")
+            : new SoundCollectionSpecifier("Punch");
         Dirty(uid, melee);
     }
 

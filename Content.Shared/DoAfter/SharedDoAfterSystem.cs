@@ -268,8 +268,8 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
             return false;
         }
 
-        if (TryComp<DoAfterSpeedModifierComponent>(args.User, out var doAfterSpeed) && doAfterSpeed.Multiplier != 1f)
-            args.Delay = TimeSpan.FromTicks((long) (args.Delay.Ticks * doAfterSpeed.Multiplier));
+        if (TryComp<SpeciesTraitComponent>(args.User, out var speciesTrait) && speciesTrait.DoAfterMultiplier != 1f)
+            args.Delay = TimeSpan.FromTicks((long) (args.Delay.Ticks * speciesTrait.DoAfterMultiplier));
 
         id = new DoAfterId(args.User, comp.NextId++);
         var doAfter = new DoAfter(id.Value.Index, args, GameTiming.CurTime);

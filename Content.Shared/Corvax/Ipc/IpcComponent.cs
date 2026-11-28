@@ -1,4 +1,3 @@
-using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -6,47 +5,20 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared.Corvax.Ipc;
 
 /// <summary>
-/// This is used for...
+/// IPC face/screen selection. Battery and flashlight functionality removed.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState]
 public sealed partial class IpcComponent : Component
 {
     [DataField]
-    public ProtoId<AlertPrototype> BatteryAlert = "BorgBattery";
-
-    [DataField]
-    public ProtoId<AlertPrototype> NoBatteryAlert = "BorgBatteryNone";
-
-    [DataField]
-    public EntProtoId DrainBatteryAction = "ActionDrainBattery";
-
-    [DataField]
-    public EntProtoId ChangeFaceAction = "ActionIpcChangeFace";
-
-    [DataField]
-    public EntityUid? ActionEntity;
-
-    [DataField]
-    public EntityUid? ChangeFaceActionEntity;
+    public ProtoId<AlertPrototype> FaceAlert = "IpcFace";
 
     [DataField, AutoNetworkedField]
     public string SelectedFace = string.Empty;
 
     [DataField, AutoNetworkedField]
     public ProtoId<IpcFaceProfilePrototype> FaceProfile = "DefaultIpcFaces";
-
-    [DataField]
-    public bool IsSlowedByBattery;
-
-    public bool DrainActivated;
 }
 
-public sealed partial class ToggleDrainActionEvent : InstantActionEvent
-{
-
-}
-
-public sealed partial class OpenIpcFaceActionEvent : InstantActionEvent
-{
-}
+public sealed partial class IpcOpenFaceAlertEvent : BaseAlertEvent;

@@ -6,7 +6,7 @@ using Content.Shared.PizReb.Species;
 namespace Content.Server.PizReb.Species;
 
 /// <summary>
-/// IPC slow interaction: picking items up requires a do-after scaled by DoAfterSpeedModifierComponent.
+/// Species slow pickup: picking items up requires a do-after configured by SpeciesTraitComponent.
 /// </summary>
 public sealed partial class IpcSlowPickupSystem : EntitySystem
 {
@@ -16,24 +16,26 @@ public sealed partial class IpcSlowPickupSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<DoAfterSpeedModifierComponent, PickupAttemptEvent>(OnPickupAttempt);
-        SubscribeLocalEvent<DoAfterSpeedModifierComponent, IpcPickupDoAfterEvent>(OnPickupFinished);
+        SubscribeLocalEvent<SpeciesTraitComponent, PickupAttemptEvent>(OnPickupAttempt);
+        SubscribeLocalEvent<SpeciesTraitComponent, IpcPickupDoAfterEvent>(OnPickupFinished);
     }
 
-    private void OnPickupAttempt(Entity<DoAfterSpeedModifierComponent> ent, ref PickupAttemptEvent args)
+    private void OnPickupAttempt(Entity<SpeciesTraitComponent> ent, ref PickupAttemptEvent args)
     {
         if (args.User != ent.Owner || HasComp<IpcPickupBypassComponent>(ent.Owner))
             return;
 
+        if (ent.Comp.PickupDelay <= 0f)
+            return;
+
         args.Cancel();
 
-        var delay = TimeSpan.FromSeconds(ent.Comp.Multiplier);
-        var doAfter = new DoAfterArgs(EntityManager, ent.Owner, delay,
+        var doAfter = new DoAfterArgs(EntityManager, ent.Owner, TimeSpan.FromSeconds(ent.Comp.PickupDelay),
             new IpcPickupDoAfterEvent(GetNetEntity(args.Item)), ent.Owner);
         _doAfter.TryStartDoAfter(doAfter);
     }
 
-    private void OnPickupFinished(Entity<DoAfterSpeedModifierComponent> ent, ref IpcPickupDoAfterEvent args)
+    private void OnPickupFinished(Entity<SpeciesTraitComponent> ent, ref IpcPickupDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled)
             return;
@@ -42,7 +44,7 @@ public sealed partial class IpcSlowPickupSystem : EntitySystem
             return;
 
         args.Handled = true;
-        var bypass = EnsureComp<IpcPickupBypassComponent>(ent.Owner);
+        EnsureComp<IpcPickupBypassComponent>(ent.Owner);
         _hands.TryPickupAnyHand(ent.Owner, item.Value);
         RemComp<IpcPickupBypassComponent>(ent.Owner);
     }

@@ -1,0 +1,8 @@
+- type: alert
+  id: IpcFace
+  icons:
+  - sprite: /Textures/Interface/Actions/actions_ai.rsi
+    state: crew_monitor
+  clickEvent: !type:IpcOpenFaceAlertEvent
+  name: alerts-ipc-face-name
+  description: alerts-ipc-face-desc

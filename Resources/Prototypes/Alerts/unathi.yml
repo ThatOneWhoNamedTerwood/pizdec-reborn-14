@@ -1,6 +1,10 @@
 - type: alert
   id: UnathiStance
-  icons: [ /Textures/Interface/Actions/harm.png ]
+  icons:
+  - /Textures/Interface/Actions/harm.png
+  - sprite: /Textures/Interface/Actions/changeling.rsi
+    state: armblade
+  maxSeverity: 1
   clickEvent: !type:UnathiToggleAlertEvent
   name: alerts-unathi-stance-name
   description: alerts-unathi-stance-desc
