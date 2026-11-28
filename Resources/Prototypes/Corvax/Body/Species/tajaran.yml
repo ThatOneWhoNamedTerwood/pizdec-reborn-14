@@ -148,13 +148,16 @@
   - type: Vocal
     emoteSounds: MaleTajaran
   - type: GrowlingAccent
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.75
+    baseSprintSpeed: 4.95
   - type: MeleeWeapon
     animation: WeaponArcClaw
     soundHit:
       collection: AlienClaw
     damage:
       types:
-        Slash: 7
+        Slash: 10
   - type: Damageable
     damageModifierSet: Tajaran
   - type: Respirator

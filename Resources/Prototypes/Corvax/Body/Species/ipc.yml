@@ -85,6 +85,22 @@
   id: MobIpc
   name: Urist McHands
   components:
+  - type: Cyberware
+    capacityMin: 1000
+    capacityMax: 1000
+  - type: DoAfterSpeedModifier
+    multiplier: 1.5
+  - type: Barotrauma
+    hasImmunity: true
+    damage:
+      types:
+        Blunt: 0
+        Heat: 0
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.1
+    baseSprintSpeed: 3.8
+  - type: Stamina
+    baseCritThreshold: 60
   - type: Damageable
     damageModifierSet: Ipc
   - type: Injurable
@@ -238,17 +254,19 @@
 ###
   - type: Temperature
   - type: TemperatureDamage
-    heatDamageThreshold: 325
-    coldDamageThreshold: 273.15
+    heatDamageThreshold: 305
+    coldDamageThreshold: 288
     coldDamage:
       types:
-        Cold: 0 #per second, scales with temperature & other constants
+        Cold: 0.5 #per second, scales with temperature & other constants
     heatDamage:
       types:
         Heat: 1.5 #per second, scales with temperature & other constants
   - type: TemperatureSpeed
     thresholds:
+      300: 0.9
       293: 0.8
+      285: 0.7
   - type: ThermalRegulator
     metabolismHeat: 800
     radiatedHeat: 100

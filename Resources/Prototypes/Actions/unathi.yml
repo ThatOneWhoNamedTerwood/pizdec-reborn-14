@@ -1,0 +1,15 @@
+- type: entity
+  parent: BaseAction
+  id: ActionUnathiToggleDamage
+  name: unathi-toggle-name
+  description: unathi-toggle-desc
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Interface/Actions/changeling.rsi
+    layers:
+    - state: armblade
+  - type: InstantAction
+    event: !type:UnathiToggleDamageEvent

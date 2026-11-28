@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared.Actions;
@@ -7,6 +7,7 @@ using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -349,6 +350,18 @@ public sealed partial class CyberwareSystem : EntitySystem
         var query = EntityQueryEnumerator<CyberwareComponent>();
         while (query.MoveNext(out var uid, out var cyber))
         {
+            if (TryComp<HumanoidProfileComponent>(uid, out var profile) && profile.Species.Id == "Ipc")
+            {
+                if (cyber.BrainLoad <= 0 || _timing.CurTime < cyber.NextHeatTick)
+                    continue;
+
+                cyber.NextHeatTick = _timing.CurTime + TimeSpan.FromSeconds(1);
+                var ipcDamage = new DamageSpecifier();
+                ipcDamage.DamageDict["Heat"] = FixedPoint2.New(cyber.BrainLoad * 0.05f);
+                _damageable.TryChangeDamage(uid, ipcDamage, origin: uid);
+                continue;
+            }
+
             if (cyber.Heat <= 0)
                 continue;
             if (_timing.CurTime < cyber.NextHeatTick)

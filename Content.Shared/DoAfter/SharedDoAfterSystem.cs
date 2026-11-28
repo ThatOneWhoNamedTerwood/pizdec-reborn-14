@@ -14,6 +14,8 @@ using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
+using Content.Shared.PizReb.Species;
+
 namespace Content.Shared.DoAfter;
 
 public abstract partial class SharedDoAfterSystem : EntitySystem
@@ -265,6 +267,9 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
             id = null;
             return false;
         }
+
+        if (TryComp<DoAfterSpeedModifierComponent>(args.User, out var doAfterSpeed) && doAfterSpeed.Multiplier != 1f)
+            args.Delay = TimeSpan.FromTicks((long) (args.Delay.Ticks * doAfterSpeed.Multiplier));
 
         id = new DoAfterId(args.User, comp.NextId++);
         var doAfter = new DoAfter(id.Value.Index, args, GameTiming.CurTime);

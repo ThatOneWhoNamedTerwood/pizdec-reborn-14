@@ -1,8 +1,9 @@
-﻿using Content.Server.Ghost;
+using Content.Server.Ghost;
 using Content.Server.Mind;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared.CombatMode;
+using Content.Shared.Humanoid;
 using Content.Shared.Jittering;
 using Content.Shared.NPC;
 using Content.Shared.NPC.Components;
@@ -58,6 +59,9 @@ public sealed partial class CyberpsychosisSystem : EntitySystem
 
     private void OnCyberwareChanged(EntityUid uid, CyberwareComponent cyber, ref CyberwareChangedEvent args)
     {
+        if (TryComp<HumanoidProfileComponent>(uid, out var profile) && profile.Species.Id == "Ipc")
+            return;
+
         var overloaded = cyber.BrainLoad > cyber.Capacity;
         if (!TryComp<CyberpsychosisComponent>(uid, out var psycho))
         {

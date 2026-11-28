@@ -168,20 +168,27 @@
     damage:
       types:
         Slash: 5
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      125: Critical
+      250: Dead
+  - type: Stamina
+    baseCritThreshold: 120
   - type: TemperatureDamage
     heatDamageThreshold: 321.15
-    coldDamageThreshold: 285
+    coldDamageThreshold: 295
     coldDamage:
       types:
-        Cold : 0.1 #per second, scales with temperature & other constants
+        Cold : 0.4 #per second, scales with temperature & other constants
     heatDamage:
       types:
         Heat : 1.5 #per second, scales with temperature & other constants
   - type: TemperatureSpeed
     thresholds:
-      301: 0.9
-      295: 0.8
-      285: 0.7
+      305: 0.9
+      300: 0.8
+      295: 0.7
   - type: Wagging
 
 - type: entity
