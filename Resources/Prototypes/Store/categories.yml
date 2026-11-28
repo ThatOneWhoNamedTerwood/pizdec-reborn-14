@@ -128,3 +128,8 @@
   id: DiscountedItems
   name: store-discounted-items
   priority: 200
+
+- type: storeCategory
+  id: KpbAbilities
+  name: store-category-kpb-abilities
+  priority: 0

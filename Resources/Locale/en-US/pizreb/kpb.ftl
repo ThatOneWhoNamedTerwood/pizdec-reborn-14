@@ -1,0 +1,14 @@
+store-currency-display-ability-point = Ability Point
+store-category-kpb-abilities = KPB Abilities
+kpb-shop-action-name = Ability Shop
+kpb-shop-action-desc = Opens the built-in KPB ability shop.
+kpb-listing-lightning-name = Lightning Strike
+kpb-listing-lightning-desc = Calls down lightning at the chosen spot.
+kpb-listing-wall-name = Energy Wall
+kpb-listing-wall-desc = Creates a barrier of pure energy.
+kpb-listing-revive-name = Full Revive
+kpb-listing-revive-desc = Brings the target back to life. The most expensive ability.
+kpb-lightning-name = Lightning Strike
+kpb-lightning-desc = Calls down lightning at the chosen spot.
+kpb-revive-name = Revive
+kpb-revive-desc = Brings the target back to life.

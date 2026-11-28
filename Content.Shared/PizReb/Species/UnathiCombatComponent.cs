@@ -54,10 +54,6 @@ public sealed partial class SpeciesTraitComponent : Component
     /// <summary>Delay in seconds for picking up items. 0 = no extra do-after.</summary>
     [DataField, AutoNetworkedField]
     public float PickupDelay;
-
-    /// <summary>Cold damage per second in vacuum. 0 = not affected.</summary>
-    [DataField]
-    public float VacuumColdDamage;
 }
 
 [RegisterComponent, NetworkedComponent]

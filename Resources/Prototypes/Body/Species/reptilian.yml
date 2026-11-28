@@ -158,12 +158,23 @@
     emoteSounds: MaleReptilian
   - type: BodyEmotes
     soundsId: ReptilianBodyEmotes
+  - type: Sprite
+    scale: 1.15, 1.15
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 185
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
   - type: SpeciesTrait
     spreadMultiplier: 3
     fireRateMultiplier: 0.6
     walkSpeedMultiplier: 1.05
     sprintSpeedMultiplier: 1.05
-    vacuumColdDamage: 1.5
   - type: Damageable
     damageModifierSet: Scale
   - type: MeleeWeapon
@@ -183,18 +194,18 @@
     baseCritThreshold: 120
   - type: TemperatureDamage
     heatDamageThreshold: 321.15
-    coldDamageThreshold: 296
+    coldDamageThreshold: 285
     coldDamage:
       types:
-        Cold : 0.4 #per second, scales with temperature & other constants
+        Cold : 0.1 #per second, scales with temperature & other constants
     heatDamage:
       types:
         Heat : 1.5 #per second, scales with temperature & other constants
   - type: TemperatureSpeed
     thresholds:
-      300: 0.9
-      296: 0.8
-      290: 0.7
+      301: 0.9
+      295: 0.8
+      285: 0.7
   - type: Wagging
 
 - type: entity

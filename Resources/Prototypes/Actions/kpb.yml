@@ -1,0 +1,40 @@
+- type: entity
+  parent: ActionIntrinsicStore
+  id: ActionIpcAbilityShop
+  name: kpb-shop-action-name
+  description: kpb-shop-action-desc
+
+- type: entity
+  parent: BaseAction
+  id: ActionKpbLightning
+  name: kpb-lightning-name
+  description: kpb-lightning-desc
+  components:
+  - type: Action
+    useDelay: 30
+    itemIconStyle: BigAction
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/firestarter.png
+  - type: TargetAction
+    range: 8
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:KpbLightningEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionKpbRevive
+  name: kpb-revive-name
+  description: kpb-revive-desc
+  components:
+  - type: Action
+    useDelay: 180
+    itemIconStyle: BigAction
+  - type: Sprite
+    layers:
+    - texture: Interface/Actions/eyeopen.png
+  - type: TargetAction
+    range: 2
+  - type: EntityTargetAction
+    event: !type:KpbReviveEvent

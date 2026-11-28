@@ -1,0 +1,38 @@
+- type: listing
+  id: KpbListingLightning
+  name: kpb-listing-lightning-name
+  description: kpb-listing-lightning-desc
+  icon:
+    sprite: /Textures/Objects/Magic/magicactions.rsi
+    state: spell_default
+  productAction: ActionKpbLightning
+  cost:
+    AbilityPoint: 1
+  categories:
+  - KpbAbilities
+
+- type: listing
+  id: KpbListingWall
+  name: kpb-listing-wall-name
+  description: kpb-listing-wall-desc
+  icon:
+    sprite: /Textures/Objects/Magic/magicactions.rsi
+    state: shield
+  productAction: ActionForceWall
+  cost:
+    AbilityPoint: 1
+  categories:
+  - KpbAbilities
+
+- type: listing
+  id: KpbListingRevive
+  name: kpb-listing-revive-name
+  description: kpb-listing-revive-desc
+  icon:
+    sprite: /Textures/Objects/Magic/magicactions.rsi
+    state: repulse
+  productAction: ActionKpbRevive
+  cost:
+    AbilityPoint: 3
+  categories:
+  - KpbAbilities

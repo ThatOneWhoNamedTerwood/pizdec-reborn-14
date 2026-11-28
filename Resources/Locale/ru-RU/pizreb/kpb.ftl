@@ -1,0 +1,14 @@
+store-currency-display-ability-point = Очко способностей
+store-category-kpb-abilities = Способности КПБ
+kpb-shop-action-name = Магазин способностей
+kpb-shop-action-desc = Открывает встроенный магазин способностей КПБ.
+kpb-listing-lightning-name = Удар молнией
+kpb-listing-lightning-desc = Призывает молнию в выбранную точку.
+kpb-listing-wall-name = Энергетическая стена
+kpb-listing-wall-desc = Создаёт барьер из чистой энергии.
+kpb-listing-revive-name = Полное воскрешение
+kpb-listing-revive-desc = Возвращает цель к жизни. Самая дорогая способность.
+kpb-lightning-name = Удар молнией
+kpb-lightning-desc = Призывает молнию в выбранную точку.
+kpb-revive-name = Воскрешение
+kpb-revive-desc = Возвращает цель к жизни.

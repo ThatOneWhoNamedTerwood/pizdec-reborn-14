@@ -1,9 +1,9 @@
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Item;
-using Content.Shared.PizReb.Species;
 
-namespace Content.Server.PizReb.Species;
+
+namespace Content.Shared.PizReb.Species;
 
 /// <summary>
 /// Species slow pickup: picking items up requires a do-after configured by SpeciesTraitComponent.

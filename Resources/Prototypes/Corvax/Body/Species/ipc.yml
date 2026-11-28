@@ -91,7 +91,6 @@
   - type: SpeciesTrait
     fireRateMultiplier: 0.6
     pickupDelay: 0.6
-    vacuumColdDamage: 2.5
   - type: Barotrauma
     hasImmunity: true
     damage:
@@ -155,6 +154,8 @@
         type: StrippableBoundUserInterface
       enum.IpcFaceUiKey.Face:
         type: IpcFaceUserInterface
+      enum.StoreUiKey.Key:
+        type: StoreBoundUserInterface
   - type: InteractionPopup
     successChance: 1
     interactSuccessString: hugging-success-generic
@@ -172,6 +173,17 @@
     enabled: true
     tags:
       - Ipc
+  - type: Store
+    categories:
+    - KpbAbilities
+    currencyWhitelist:
+    - AbilityPoint
+    balance:
+      AbilityPoint: 3
+    ownerOnly: true
+  - type: ActionGrant
+    actions:
+    - ActionIpcAbilityShop
   - type: Ipc
   - type: Repairable
     fuelCost: 30
@@ -208,18 +220,17 @@
 ###
   - type: Temperature
   - type: TemperatureDamage
-    heatDamageThreshold: 320
-    coldDamageThreshold: 280
+    heatDamageThreshold: 325
+    coldDamageThreshold: 273.15
     coldDamage:
       types:
-        Cold: 0.5 #per second, scales with temperature & other constants
+        Cold: 0 #per second, scales with temperature & other constants
     heatDamage:
       types:
-        Heat: 0.4 #per second, scales with temperature & other constants
+        Heat: 1.5 #per second, scales with temperature & other constants
   - type: TemperatureSpeed
     thresholds:
-      275: 0.8
-      265: 0.7
+      293: 0.8
   - type: ThermalRegulator
     metabolismHeat: 800
     radiatedHeat: 100

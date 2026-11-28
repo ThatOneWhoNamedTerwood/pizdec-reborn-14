@@ -29,3 +29,8 @@
 - type: currency
   id: DebugDollar
   displayName: store-currency-display-debugdollar
+
+- type: currency
+  id: AbilityPoint
+  displayName: store-currency-display-ability-point
+  canWithdraw: false
