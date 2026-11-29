@@ -14,10 +14,16 @@ public sealed partial class UnathiCombatComponent : Component
     public bool Slashing = true;
 
     [DataField]
+    public float ClawDamage = 17f;
+
+    [DataField]
+    public float FistDamage = 10f;
+
+    [DataField]
     public float PushStrength = 2f;
 
     [DataField]
-    public float StaminaDamage = 8f;
+    public float StaminaDamage = 15f;
 }
 
 /// <summary>

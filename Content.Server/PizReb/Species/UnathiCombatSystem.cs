@@ -53,7 +53,7 @@ public sealed partial class UnathiCombatSystem : EntitySystem
         {
             DamageDict = new()
             {
-                [slashing ? "Slash" : "Blunt"] = FixedPoint2.New(17),
+                [slashing ? "Slash" : "Blunt"] = FixedPoint2.New(slashing ? 17 : 10),
             },
         };
         melee.Animation = slashing ? "WeaponArcClaw" : "WeaponArcFist";
@@ -66,6 +66,10 @@ public sealed partial class UnathiCombatSystem : EntitySystem
     private void OnMeleeHit(Entity<UnathiCombatComponent> ent, ref MeleeHitEvent args)
     {
         if (args.HitEntities.Count == 0)
+            return;
+
+        // Claws only cut: no push and no stamina damage.
+        if (ent.Comp.Slashing)
             return;
 
         var origin = _transform.GetWorldPosition(ent.Owner);
