@@ -101,6 +101,38 @@ def reset_solution():
     with SOLUTION_PATH.open("w") as f:
         f.write(content)
 
+
+def apply_engine_patches():
+    """
+    Applies patches from docs/patches to the RobustToolbox submodule.
+    This keeps engine changes inside the game repository instead of a separate engine fork.
+    """
+    patches_dir = Path("..") / "docs" / "patches"
+    submodule_dir = Path("..") / "RobustToolbox"
+
+    if not patches_dir.is_dir() or not submodule_dir.is_dir():
+        return
+
+    for patch in sorted(patches_dir.glob("*.patch")):
+        patch_path = str(patch.resolve())
+
+        already = run_command(
+            ["git", "-C", str(submodule_dir), "apply", "--reverse", "--check", patch_path],
+            capture=True,
+        )
+        if already.returncode == 0:
+            if not QUIET:
+                print("Engine patch already applied: {}".format(patch.name))
+            continue
+
+        if not QUIET:
+            print("Applying engine patch: {}".format(patch.name))
+
+        applied = run_command(["git", "-C", str(submodule_dir), "apply", "--3way", patch_path])
+        if applied.returncode != 0:
+            print("Failed to apply engine patch {}. Resolve conflicts in RobustToolbox manually.".format(patch.name))
+
+
 def check_for_zip_download():
     # Check if .git exists,
     if run_command(["git", "rev-parse"]).returncode != 0:
@@ -125,3 +157,4 @@ if __name__ == '__main__':
     check_for_zip_download()
     install_hooks()
     update_submodules()
+    apply_engine_patches()

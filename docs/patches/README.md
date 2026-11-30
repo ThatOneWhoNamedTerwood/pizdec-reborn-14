@@ -1,41 +1,33 @@
-# Патч RobustToolbox (DRP и прочее)
+# Патчи движка внутри игрового форка
 
-В сабмодуле `RobustToolbox` сделан локальный коммит:
+Отдельный форк `RobustToolbox` не нужен: изменения движка хранятся в этом репозитории как патчи и применяются к сабмодулю автоматически.
 
-- `7dfc4aa1a` — «дурим гоев и заставляем их раздавать листовки на халяву»
-- изменения: `Resources/Locale/en-US/discordRPC.ftl`, `Robust.Client/BaseClient.cs`,
-  `Robust.Client/Utility/DiscordRichPresence.cs`, `Robust.Client/Utility/IDiscordRichPresence.cs`,
-  `Robust.Shared/CVars.cs`, `Robust.Shared/Network/NetManager.cs`.
+## Что где
 
-Патч на этот коммит лежит рядом: `docs/patches/0001-robusttoolbox-discord-rpc.patch`.
+- `docs/patches/0001-robusttoolbox-discord-rpc.patch` — DRP и прочее:
+  `discordRPC.ftl`, `BaseClient.cs`, `DiscordRichPresence.cs`, `IDiscordRichPresence.cs`,
+  `CVars.cs`, `NetManager.cs`.
+- `BuildChecker/git_helper.py` — после `git submodule update` вызывает `apply_engine_patches()`,
+  которая прогоняет все `docs/patches/*.patch` через `git -C RobustToolbox apply --3way`.
+  Уже применённый патч определяется через `apply --reverse --check` и пропускается.
 
-## Почему указатель в родителе не обновлён
+## Как это работает
 
-Коммит `7dfc4aa1a` существует только локально. Если записать его в указатель
-сабмодуля и запушить родительский репозиторий, любой свежий клон получит
-`fatal: remote error: upload-pack: not our ref 7dfc4aa...` — ровно та же
-ошибка, что была с `2245985f`.
+1. Чистый клон: `RUN_THIS.py` → `git_helper.py` → `submodule update` → применяются патчи.
+2. Рабочая копия: если патч уже наложен, повторно не применяется.
+3. Обновление движка: обновить указатель сабмодуля, затем `git apply --3way` патчей; при конфликтах — править вручную и пересоздавать патч.
 
-## Как сделать правильно
+## Как обновить патч
 
-1. Создать форк `space-wizards/RobustToolbox` на своём аккаунте.
-2. Запушить туда локальный коммит:
-   ```powershell
-   cd RobustToolbox
-   git remote add fork https://github.com/<аккаунт>/RobustToolbox.git
-   git push fork 7dfc4aa1a:refs/heads/pizreb-patches
-   ```
-3. Переключить `.gitmodules` на форк:
-   ```ini
-   [submodule "RobustToolbox"]
-       path = RobustToolbox
-       url = https://github.com/<аккаунт>/RobustToolbox.git
-   ```
-4. Обновить указатель и закоммитить:
-   ```powershell
-   git add RobustToolbox .gitmodules
-   git commit -m "RobustToolbox: DRP-патчи"
-   ```
-5. После этого `git submodule update --init --recursive` будет работать в чистых клонах.
+```powershell
+# после правок в RobustToolbox
+cd RobustToolbox
+git diff > ..\docs\patches\0001-robusttoolbox-discord-rpc.patch   # или git format-patch
+```
 
-Пока форка нет, изменения живут в рабочей копии сабмодуля и в этом патче.
+Лучше хранить один патч на одну логическую фичу, чтобы конфликты при обновлении движка были локальными.
+
+## Почему не коммит в сабмодуле
+
+Коммит внутри `RobustToolbox` существует только локально; если записать его в указатель сабмодуля и запушить, чистые клоны получат
+`fatal: remote error: upload-pack: not our ref ...`. Поэтому канонический источник изменений — патчи в этом репозитории.
