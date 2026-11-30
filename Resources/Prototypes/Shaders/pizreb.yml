@@ -1,7 +1,4 @@
 - type: shader
-  id: PizRebStormNoise
+  id: PizRebTint
   kind: source
-  path: "/Textures/Shaders/storm_noise.swsl"
-  params:
-    ScrollSpeed: 0.06
-    Strength: 0.9
+  path: "/Textures/Shaders/pizreb_tint.swsl"
