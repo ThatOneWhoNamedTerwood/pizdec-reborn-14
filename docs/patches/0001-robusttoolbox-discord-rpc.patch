@@ -1,0 +1,227 @@
+From 7dfc4aa1a70dff3655db40ba8a6bbc9315020277 Mon Sep 17 00:00:00 2001
+From: ThatOneWhoNamedTerwood <terwoodbestie@gmail.com>
+Date: Mon, 30 Nov 2026 17:04:49 +0700
+Subject: [PATCH] =?UTF-8?q?=D0=B4=D1=83=D1=80=D0=B8=D0=BC=20=D0=B3=D0=BE?=
+ =?UTF-8?q?=D0=B5=D0=B2=20=D0=B8=20=D0=B7=D0=B0=D1=81=D1=82=D0=B0=D0=B2?=
+ =?UTF-8?q?=D0=BB=D1=8F=D0=B5=D0=BC=20=D0=B8=D1=85=20=D1=80=D0=B0=D0=B7?=
+ =?UTF-8?q?=D0=B4=D0=B0=D0=B2=D0=B0=D1=82=D1=8C=20=D0=BB=D0=B8=D1=81=D1=82?=
+ =?UTF-8?q?=D0=BE=D0=B2=D0=BA=D0=B8=20=D0=BD=D0=B0=20=D1=85=D0=B0=D0=BB?=
+ =?UTF-8?q?=D1=8F=D0=B2=D1=83?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ Resources/Locale/en-US/discordRPC.ftl         |  2 +-
+ Robust.Client/BaseClient.cs                   | 12 ----
+ Robust.Client/Utility/DiscordRichPresence.cs  | 59 ++++++++++++++++++-
+ Robust.Client/Utility/IDiscordRichPresence.cs |  2 +-
+ Robust.Shared/CVars.cs                        |  9 +++
+ Robust.Shared/Network/NetManager.cs           |  2 +-
+ 6 files changed, 68 insertions(+), 18 deletions(-)
+
+diff --git a/Resources/Locale/en-US/discordRPC.ftl b/Resources/Locale/en-US/discordRPC.ftl
+index 5a7def2f3..17f852c6b 100644
+--- a/Resources/Locale/en-US/discordRPC.ftl
++++ b/Resources/Locale/en-US/discordRPC.ftl
+@@ -1,5 +1,5 @@
+ discord-rpc-in-main-menu = In Main Menu
+ discord-rpc-in-main-menu-logo-text = I think coolsville SUCKS
+ discord-rpc-character = Username: {$username}
+-discord-rpc-on-server = On Server: {$servername}
++discord-rpc-round-time = Round time: {$time}
+ discord-rpc-players = Players: {$players}/{$maxplayers}
+diff --git a/Robust.Client/BaseClient.cs b/Robust.Client/BaseClient.cs
+index 685b26cfb..14a098375 100644
+--- a/Robust.Client/BaseClient.cs
++++ b/Robust.Client/BaseClient.cs
+@@ -63,17 +63,9 @@ namespace Robust.Client
+             _configManager.OnValueChanged(CVars.GameTimeScale, TimeScaleChanged, invokeImmediately: true);
+ 
+             _playMan.Initialize(0);
+-            _playMan.PlayerListUpdated += OnPlayerListUpdated;
+             Reset();
+         }
+ 
+-        private void OnPlayerListUpdated()
+-        {
+-            var serverPlayers = _playMan.PlayerCount;
+-            if (_net.ServerChannel != null && GameInfo != null && _net.IsConnected)
+-                _discord.Update(GameInfo.ServerName, _net.ServerChannel.UserName, GameInfo.ServerMaxPlayers.ToString(), serverPlayers.ToString());
+-        }
+-
+         private void SyncTimeBase(MsgSyncTimeBase message)
+         {
+             _logger.Debug($"Synchronized time base: {message.Tick}: {message.Time}");
+@@ -186,10 +178,6 @@ namespace Robust.Client
+             // start up player management
+             _playMan.SetupMultiplayer(channel);
+             _playMan.PlayerStatusChanged += OnStatusChanged;
+-
+-            var serverPlayers = _playMan.PlayerCount;
+-            _discord.Update(info.ServerName, channel.UserName, info.ServerMaxPlayers.ToString(), serverPlayers.ToString());
+-
+         }
+ 
+         /// <summary>
+diff --git a/Robust.Client/Utility/DiscordRichPresence.cs b/Robust.Client/Utility/DiscordRichPresence.cs
+index 1a3fb42ef..f17cc4102 100644
+--- a/Robust.Client/Utility/DiscordRichPresence.cs
++++ b/Robust.Client/Utility/DiscordRichPresence.cs
+@@ -68,6 +68,17 @@ namespace Robust.Client.Utility
+                 }
+             });
+ 
++            _configurationManager.OnValueChanged(CVars.DiscordRichPresenceButtonLabel, _ => RefreshButtons());
++            _configurationManager.OnValueChanged(CVars.DiscordRichPresenceButtonUrl, _ => RefreshButtons());
++            _configurationManager.OnValueChanged(CVars.DiscordAppId, _ =>
++            {
++                if (!_initialized || !_configurationManager.GetCVar(CVars.DiscordEnabled))
++                    return;
++
++                _stop();
++                _start();
++            });
++
+             if (_configurationManager.GetCVar(CVars.DiscordEnabled))
+             {
+                 _start();
+@@ -76,12 +87,42 @@ namespace Robust.Client.Utility
+             _initialized = true;
+         }
+ 
++        private void RefreshButtons()
++        {
++            ApplyButtons(_defaultPresence);
++            ApplyButtons(_activePresence);
++            _client?.SetPresence(_active ? _activePresence : _defaultPresence);
++        }
++
++        private void ApplyButtons(RichPresence presence)
++        {
++            var label = _configurationManager.GetCVar(CVars.DiscordRichPresenceButtonLabel).Trim();
++            var url = _configurationManager.GetCVar(CVars.DiscordRichPresenceButtonUrl).Trim();
++
++            if (label.Length == 0 || url.Length == 0 ||
++                !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
++                (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) ||
++                Encoding.UTF8.GetByteCount(url) > 512)
++            {
++                presence.Buttons = Array.Empty<Button>();
++                return;
++            }
++
++            presence.Buttons = new[] { new Button { Label = Truncate(label, 32), Url = url } };
++        }
++
+         private void _start()
+         {
+             _stop();
+ 
++            var appId = _configurationManager.GetCVar(CVars.DiscordAppId).Trim();
++            if (appId.Length == 0)
++            {
++                return;
++            }
++
+             // Create the client
+-            _client = new DiscordRpcClient("560499552273170473")
++            _client = new DiscordRpcClient(appId)
+             {
+                 Logger = new NativeLogger(_logManager.GetSawmill("discord"))
+             };
+@@ -97,24 +138,32 @@ namespace Robust.Client.Utility
+             // == Initialize
+             _client.Initialize();
+ 
++            ApplyButtons(_defaultPresence);
++            ApplyButtons(_activePresence);
++
+             // == Set the presence
+             _client.SetPresence(_active ? _activePresence : _defaultPresence);
+         }
+ 
++        private static string FormatRoundTime(TimeSpan time)
++        {
++            return $"{(int) time.TotalHours}:{time.Minutes:00}";
++        }
++
+         private void _stop()
+         {
+             _client?.Dispose();
+             _client = null;
+         }
+ 
+-        public void Update(string serverName, string username, string maxUsers, string users)
++        public void Update(string username, string maxUsers, string users, TimeSpan roundTime)
+         {
+             if (_client == null)
+                 return;
+ 
+             try
+             {
+-                var details = _loc.GetString("discord-rpc-on-server", ("servername", serverName));
++                var details = _loc.GetString("discord-rpc-round-time", ("time", FormatRoundTime(roundTime)));
+                 var state = _loc.GetString("discord-rpc-players", ("players", users), ("maxplayers", maxUsers));
+                 var largeImageText = _loc.GetString("discord-rpc-character", ("username", username));
+                 var largeImageKey = _configurationManager.GetCVar(CVars.DiscordRichPresenceMainIconId);
+@@ -126,6 +175,10 @@ namespace Robust.Client.Utility
+                 _activePresence.Assets.LargeImageKey = Truncate(largeImageKey, 32);
+                 _activePresence.Assets.LargeImageText = Truncate(largeImageText, 128);
+                 _activePresence.Assets.SmallImageKey = Truncate(smallImageKey, 32);
++                _activePresence.Timestamps = roundTime > TimeSpan.Zero
++                    ? new Timestamps(DateTime.UtcNow - roundTime)
++                    : null;
++                ApplyButtons(_activePresence);
+ 
+                 _active = true;
+                 _client.SetPresence(_activePresence);
+diff --git a/Robust.Client/Utility/IDiscordRichPresence.cs b/Robust.Client/Utility/IDiscordRichPresence.cs
+index ca8ff69e4..e5dac41f3 100644
+--- a/Robust.Client/Utility/IDiscordRichPresence.cs
++++ b/Robust.Client/Utility/IDiscordRichPresence.cs
+@@ -6,7 +6,7 @@ namespace Robust.Client.Utility
+     public interface IDiscordRichPresence: IDisposable
+     {
+         void Initialize();
+-        void Update(string serverName, string username, string maxUsers, string users);
++        void Update(string username, string maxUsers, string users, TimeSpan roundTime);
+         void ClearPresence();
+     }
+ }
+diff --git a/Robust.Shared/CVars.cs b/Robust.Shared/CVars.cs
+index 43bc83bfa..292221a0c 100644
+--- a/Robust.Shared/CVars.cs
++++ b/Robust.Shared/CVars.cs
+@@ -1625,6 +1625,15 @@ namespace Robust.Shared
+         public static readonly CVarDef<string> DiscordRichPresenceSecondIconId =
+             CVarDef.Create("discord.rich_second_icon_id", "logo", CVar.SERVER | CVar.REPLICATED);
+ 
++        public static readonly CVarDef<string> DiscordRichPresenceButtonLabel =
++            CVarDef.Create("discord.rich_button_label", "Наш Дискорд!", CVar.SERVER | CVar.REPLICATED);
++
++        public static readonly CVarDef<string> DiscordRichPresenceButtonUrl =
++            CVarDef.Create("discord.rich_button_url", "https://discord.gg/Bp7pKCeehJ", CVar.SERVER | CVar.REPLICATED);
++
++        public static readonly CVarDef<string> DiscordAppId =
++            CVarDef.Create("discord.app_id", "1576193584477249709", CVar.SERVER | CVar.REPLICATED);
++
+         /*
+          * RES
+          */
+diff --git a/Robust.Shared/Network/NetManager.cs b/Robust.Shared/Network/NetManager.cs
+index 63a11b6e7..13658379f 100644
+--- a/Robust.Shared/Network/NetManager.cs
++++ b/Robust.Shared/Network/NetManager.cs
+@@ -919,7 +919,7 @@ namespace Robust.Shared.Network
+             {
+                 _awaitingStatusChange.Remove(sender);
+                 resume.Item1.Dispose();
+-                resume.Item2.SetResult(reason);
++                resume.Item2.TrySetResult(reason);
+                 return;
+             }
+ 
+-- 
+2.53.0.windows.3
+
