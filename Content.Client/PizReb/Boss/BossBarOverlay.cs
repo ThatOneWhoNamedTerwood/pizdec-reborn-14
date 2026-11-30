@@ -1,10 +1,12 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Client.Resources;
+using Content.Client.UserInterface.Screens;
 using Content.Shared.PizReb.Boss;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -17,6 +19,7 @@ public sealed partial class BossBarOverlay : Overlay
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceCache _cache = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private readonly SharedTransformSystem _transform;
     private readonly SpriteSystem _sprite;
@@ -33,6 +36,9 @@ public sealed partial class BossBarOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
+        if (_ui.ActiveScreen is DockGameScreen)
+            return false;
+
         return _players.LocalEntity != null;
     }
 
@@ -108,7 +114,7 @@ public sealed partial class BossBarOverlay : Overlay
     {
         if (_fonts.TryGetValue(size, out var font))
             return font;
-        font = _cache.GetFont("/Fonts/NotoSans/NotoSans-Bold.ttf", size);
+        font = _cache.GetFont("/Fonts/PizPixel/PizPixel-Bold.ttf", size);
         _fonts[size] = font;
         return font;
     }

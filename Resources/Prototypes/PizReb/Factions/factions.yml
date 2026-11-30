@@ -5,8 +5,10 @@
   color: "#3B7DD8"
   weight: 120
   roles:
-  - PizRebFactionNanotrasen
   - PizRebLeaderNanotrasen
+  - PizRebFactionNanotrasen
+  - PizRebMedicNanotrasen
+  - PizRebEngineerNanotrasen
 
 - type: department
   id: PizRebSyndicate
@@ -15,8 +17,10 @@
   color: "#C41E1E"
   weight: 119
   roles:
-  - PizRebFactionSyndicate
   - PizRebLeaderSyndicate
+  - PizRebFactionSyndicate
+  - PizRebMedicSyndicate
+  - PizRebEngineerSyndicate
 
 - type: department
   id: PizRebGorlex
@@ -25,8 +29,10 @@
   color: "#D9822B"
   weight: 118
   roles:
-  - PizRebFactionGorlex
   - PizRebLeaderGorlex
+  - PizRebFactionGorlex
+  - PizRebMedicGorlex
+  - PizRebEngineerGorlex
 
 - type: department
   id: PizRebPirates
@@ -35,8 +41,10 @@
   color: "#2BB673"
   weight: 117
   roles:
-  - PizRebFactionPirates
   - PizRebLeaderPirates
+  - PizRebFactionPirates
+  - PizRebMedicPirates
+  - PizRebEngineerPirates
 
 - type: department
   id: PizRebIndependent
@@ -45,34 +53,70 @@
   color: "#B0B0B0"
   weight: 116
   roles:
+  - PizRebLeaderIndependent
   - PizRebFactionIndependent
-
-- type: playTimeTracker
-  id: JobPizRebFactionNanotrasen
-
-- type: playTimeTracker
-  id: JobPizRebFactionSyndicate
-
-- type: playTimeTracker
-  id: JobPizRebFactionGorlex
-
-- type: playTimeTracker
-  id: JobPizRebFactionPirates
-
-- type: playTimeTracker
-  id: JobPizRebFactionIndependent
+  - PizRebMedicIndependent
+  - PizRebEngineerIndependent
 
 - type: playTimeTracker
   id: JobPizRebLeaderNanotrasen
 
 - type: playTimeTracker
+  id: JobPizRebFactionNanotrasen
+
+- type: playTimeTracker
+  id: JobPizRebMedicNanotrasen
+
+- type: playTimeTracker
+  id: JobPizRebEngineerNanotrasen
+
+- type: playTimeTracker
   id: JobPizRebLeaderSyndicate
+
+- type: playTimeTracker
+  id: JobPizRebFactionSyndicate
+
+- type: playTimeTracker
+  id: JobPizRebMedicSyndicate
+
+- type: playTimeTracker
+  id: JobPizRebEngineerSyndicate
 
 - type: playTimeTracker
   id: JobPizRebLeaderGorlex
 
 - type: playTimeTracker
+  id: JobPizRebFactionGorlex
+
+- type: playTimeTracker
+  id: JobPizRebMedicGorlex
+
+- type: playTimeTracker
+  id: JobPizRebEngineerGorlex
+
+- type: playTimeTracker
   id: JobPizRebLeaderPirates
+
+- type: playTimeTracker
+  id: JobPizRebFactionPirates
+
+- type: playTimeTracker
+  id: JobPizRebMedicPirates
+
+- type: playTimeTracker
+  id: JobPizRebEngineerPirates
+
+- type: playTimeTracker
+  id: JobPizRebLeaderIndependent
+
+- type: playTimeTracker
+  id: JobPizRebFactionIndependent
+
+- type: playTimeTracker
+  id: JobPizRebMedicIndependent
+
+- type: playTimeTracker
+  id: JobPizRebEngineerIndependent
 
 - type: jobIcon
   parent: JobIcon
@@ -145,6 +189,18 @@
     ears: ClothingHeadsetGrey
 
 - type: job
+  id: PizRebLeaderNanotrasen
+  name: job-name-pizreb-leader-nanotrasen
+  description: job-description-pizreb-leader-nanotrasen
+  playTimeTracker: JobPizRebLeaderNanotrasen
+  startingGear: PizRebGearNanotrasen
+  icon: JobIconPizRebFactionNanotrasen
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
   id: PizRebFactionNanotrasen
   name: job-name-pizreb-faction-nanotrasen
   description: job-description-pizreb-faction-nanotrasen
@@ -157,58 +213,22 @@
   - Maintenance
 
 - type: job
-  id: PizRebFactionSyndicate
-  name: job-name-pizreb-faction-syndicate
-  description: job-description-pizreb-faction-syndicate
-  playTimeTracker: JobPizRebFactionSyndicate
-  startingGear: PizRebGearSyndicate
-  icon: JobIconPizRebFactionSyndicate
+  id: PizRebMedicNanotrasen
+  name: job-name-pizreb-medic-nanotrasen
+  description: job-description-pizreb-medic-nanotrasen
+  playTimeTracker: JobPizRebMedicNanotrasen
+  startingGear: PizRebGearNanotrasen
+  icon: JobIconPizRebFactionNanotrasen
   supervisors: job-supervisors-nobody
   setPreference: true
   access:
   - Maintenance
 
 - type: job
-  id: PizRebFactionGorlex
-  name: job-name-pizreb-faction-gorlex
-  description: job-description-pizreb-faction-gorlex
-  playTimeTracker: JobPizRebFactionGorlex
-  startingGear: PizRebGearGorlex
-  icon: JobIconPizRebFactionGorlex
-  supervisors: job-supervisors-nobody
-  setPreference: true
-  access:
-  - Maintenance
-
-- type: job
-  id: PizRebFactionPirates
-  name: job-name-pizreb-faction-pirates
-  description: job-description-pizreb-faction-pirates
-  playTimeTracker: JobPizRebFactionPirates
-  startingGear: PizRebGearPirates
-  icon: JobIconPizRebFactionPirates
-  supervisors: job-supervisors-nobody
-  setPreference: true
-  access:
-  - Maintenance
-
-- type: job
-  id: PizRebFactionIndependent
-  name: job-name-pizreb-faction-independent
-  description: job-description-pizreb-faction-independent
-  playTimeTracker: JobPizRebFactionIndependent
-  startingGear: PizRebGearIndependent
-  icon: JobIconPizRebFactionIndependent
-  supervisors: job-supervisors-nobody
-  setPreference: true
-  access:
-  - Maintenance
-
-- type: job
-  id: PizRebLeaderNanotrasen
-  name: job-name-pizreb-leader-nanotrasen
-  description: job-description-pizreb-leader-nanotrasen
-  playTimeTracker: JobPizRebLeaderNanotrasen
+  id: PizRebEngineerNanotrasen
+  name: job-name-pizreb-engineer-nanotrasen
+  description: job-description-pizreb-engineer-nanotrasen
+  playTimeTracker: JobPizRebEngineerNanotrasen
   startingGear: PizRebGearNanotrasen
   icon: JobIconPizRebFactionNanotrasen
   supervisors: job-supervisors-nobody
@@ -229,10 +249,82 @@
   - Maintenance
 
 - type: job
+  id: PizRebFactionSyndicate
+  name: job-name-pizreb-faction-syndicate
+  description: job-description-pizreb-faction-syndicate
+  playTimeTracker: JobPizRebFactionSyndicate
+  startingGear: PizRebGearSyndicate
+  icon: JobIconPizRebFactionSyndicate
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebMedicSyndicate
+  name: job-name-pizreb-medic-syndicate
+  description: job-description-pizreb-medic-syndicate
+  playTimeTracker: JobPizRebMedicSyndicate
+  startingGear: PizRebGearSyndicate
+  icon: JobIconPizRebFactionSyndicate
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebEngineerSyndicate
+  name: job-name-pizreb-engineer-syndicate
+  description: job-description-pizreb-engineer-syndicate
+  playTimeTracker: JobPizRebEngineerSyndicate
+  startingGear: PizRebGearSyndicate
+  icon: JobIconPizRebFactionSyndicate
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
   id: PizRebLeaderGorlex
   name: job-name-pizreb-leader-gorlex
   description: job-description-pizreb-leader-gorlex
   playTimeTracker: JobPizRebLeaderGorlex
+  startingGear: PizRebGearGorlex
+  icon: JobIconPizRebFactionGorlex
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebFactionGorlex
+  name: job-name-pizreb-faction-gorlex
+  description: job-description-pizreb-faction-gorlex
+  playTimeTracker: JobPizRebFactionGorlex
+  startingGear: PizRebGearGorlex
+  icon: JobIconPizRebFactionGorlex
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebMedicGorlex
+  name: job-name-pizreb-medic-gorlex
+  description: job-description-pizreb-medic-gorlex
+  playTimeTracker: JobPizRebMedicGorlex
+  startingGear: PizRebGearGorlex
+  icon: JobIconPizRebFactionGorlex
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebEngineerGorlex
+  name: job-name-pizreb-engineer-gorlex
+  description: job-description-pizreb-engineer-gorlex
+  playTimeTracker: JobPizRebEngineerGorlex
   startingGear: PizRebGearGorlex
   icon: JobIconPizRebFactionGorlex
   supervisors: job-supervisors-nobody
@@ -252,6 +344,99 @@
   access:
   - Maintenance
 
+- type: job
+  id: PizRebFactionPirates
+  name: job-name-pizreb-faction-pirates
+  description: job-description-pizreb-faction-pirates
+  playTimeTracker: JobPizRebFactionPirates
+  startingGear: PizRebGearPirates
+  icon: JobIconPizRebFactionPirates
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebMedicPirates
+  name: job-name-pizreb-medic-pirates
+  description: job-description-pizreb-medic-pirates
+  playTimeTracker: JobPizRebMedicPirates
+  startingGear: PizRebGearPirates
+  icon: JobIconPizRebFactionPirates
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebEngineerPirates
+  name: job-name-pizreb-engineer-pirates
+  description: job-description-pizreb-engineer-pirates
+  playTimeTracker: JobPizRebEngineerPirates
+  startingGear: PizRebGearPirates
+  icon: JobIconPizRebFactionPirates
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebLeaderIndependent
+  name: job-name-pizreb-leader-independent
+  description: job-description-pizreb-leader-independent
+  playTimeTracker: JobPizRebLeaderIndependent
+  startingGear: PizRebGearIndependent
+  icon: JobIconPizRebFactionIndependent
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebFactionIndependent
+  name: job-name-pizreb-faction-independent
+  description: job-description-pizreb-faction-independent
+  playTimeTracker: JobPizRebFactionIndependent
+  startingGear: PizRebGearIndependent
+  icon: JobIconPizRebFactionIndependent
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebMedicIndependent
+  name: job-name-pizreb-medic-independent
+  description: job-description-pizreb-medic-independent
+  playTimeTracker: JobPizRebMedicIndependent
+  startingGear: PizRebGearIndependent
+  icon: JobIconPizRebFactionIndependent
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: job
+  id: PizRebEngineerIndependent
+  name: job-name-pizreb-engineer-independent
+  description: job-description-pizreb-engineer-independent
+  playTimeTracker: JobPizRebEngineerIndependent
+  startingGear: PizRebGearIndependent
+  icon: JobIconPizRebFactionIndependent
+  supervisors: job-supervisors-nobody
+  setPreference: true
+  access:
+  - Maintenance
+
+- type: roleLoadout
+  id: JobPizRebLeaderNanotrasen
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
 - type: roleLoadout
   id: JobPizRebFactionNanotrasen
   groups:
@@ -262,7 +447,7 @@
   - PizRebFighterGloves
 
 - type: roleLoadout
-  id: JobPizRebFactionSyndicate
+  id: JobPizRebMedicNanotrasen
   groups:
   - PizRebFighterJumpsuit
   - PizRebFighterShoes
@@ -271,34 +456,7 @@
   - PizRebFighterGloves
 
 - type: roleLoadout
-  id: JobPizRebFactionGorlex
-  groups:
-  - PizRebFighterJumpsuit
-  - PizRebFighterShoes
-  - PizRebFighterBack
-  - PizRebFighterHead
-  - PizRebFighterGloves
-
-- type: roleLoadout
-  id: JobPizRebFactionPirates
-  groups:
-  - PizRebFighterJumpsuit
-  - PizRebFighterShoes
-  - PizRebFighterBack
-  - PizRebFighterHead
-  - PizRebFighterGloves
-
-- type: roleLoadout
-  id: JobPizRebFactionIndependent
-  groups:
-  - PizRebFighterJumpsuit
-  - PizRebFighterShoes
-  - PizRebFighterBack
-  - PizRebFighterHead
-  - PizRebFighterGloves
-
-- type: roleLoadout
-  id: JobPizRebLeaderNanotrasen
+  id: JobPizRebEngineerNanotrasen
   groups:
   - PizRebFighterJumpsuit
   - PizRebFighterShoes
@@ -316,6 +474,33 @@
   - PizRebFighterGloves
 
 - type: roleLoadout
+  id: JobPizRebFactionSyndicate
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebMedicSyndicate
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebEngineerSyndicate
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
   id: JobPizRebLeaderGorlex
   groups:
   - PizRebFighterJumpsuit
@@ -325,7 +510,97 @@
   - PizRebFighterGloves
 
 - type: roleLoadout
+  id: JobPizRebFactionGorlex
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebMedicGorlex
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebEngineerGorlex
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
   id: JobPizRebLeaderPirates
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebFactionPirates
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebMedicPirates
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebEngineerPirates
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebLeaderIndependent
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebFactionIndependent
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebMedicIndependent
+  groups:
+  - PizRebFighterJumpsuit
+  - PizRebFighterShoes
+  - PizRebFighterBack
+  - PizRebFighterHead
+  - PizRebFighterGloves
+
+- type: roleLoadout
+  id: JobPizRebEngineerIndependent
   groups:
   - PizRebFighterJumpsuit
   - PizRebFighterShoes

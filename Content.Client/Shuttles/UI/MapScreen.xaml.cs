@@ -122,11 +122,11 @@ public sealed partial class MapScreen : BoxContainer
                 break;
             case FTLState.Starting:
                 SetFTLAllowed(false);
-                _ftlStyle.BackgroundColor = Color.FromHex("#169C9C");
+                _ftlStyle.BackgroundColor = Color.FromHex("#77453A");
                 break;
             case FTLState.Travelling:
                 SetFTLAllowed(false);
-                _ftlStyle.BackgroundColor = Color.FromHex("#8932B8");
+                _ftlStyle.BackgroundColor = Color.FromHex("#936156");
                 break;
             case FTLState.Arriving:
                 SetFTLAllowed(false);

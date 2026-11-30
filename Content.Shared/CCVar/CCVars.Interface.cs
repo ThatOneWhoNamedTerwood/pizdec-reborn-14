@@ -34,6 +34,12 @@ public sealed partial class CCVars
     public static readonly CVarDef<string> SeparatedScreenChatSize =
         CVarDef.Create("ui.separated_chat_size", "0.6,0", CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>
+    /// The size of the chat panel in Dock UI mode, stored as bottom and left margins
+    /// </summary>
+    public static readonly CVarDef<string> DockScreenChatSize =
+        CVarDef.Create("ui.dock_chat_size", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> OutlineEnabled =
         CVarDef.Create("outline.enabled", true, CVar.CLIENTONLY);
 

@@ -19,8 +19,8 @@ public sealed partial class LoadingScreenControl : Control
         RobustXamlLoader.Load(this);
 
         LayoutContainer.SetAnchorPreset(this, LayoutContainer.LayoutPreset.Wide);
-        Header.FontOverride = resCache.GetFont("/Fonts/NotoSansDisplay/NotoSansDisplay-Bold.ttf", 24);
-        Subtext.FontOverride = resCache.GetFont("/Fonts/NotoSansDisplay/NotoSansDisplay-Bold.ttf", 12);
+        Header.FontOverride = resCache.GetFont("/Fonts/PizPixel/PizPixel-Bold.ttf", 24);
+        Subtext.FontOverride = resCache.GetFont("/Fonts/PizPixel/PizPixel-Bold.ttf", 12);
 
         SpriteLeft.SetFromSpriteSpecifier(Sprite);
         SpriteRight.SetFromSpriteSpecifier(Sprite);

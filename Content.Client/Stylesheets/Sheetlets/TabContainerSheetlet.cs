@@ -17,9 +17,11 @@ public sealed class TabContainerSheetlet<T> : Sheetlet<T> where T: PalettedStyle
         var tabContainerPanel = sheet.GetTextureOr(tabCfg.TabContainerPanelPath, NanotrasenStylesheet.TextureRoot)
             .IntoPatch(StyleBox.Margin.All, 2);
 
-        var tabContainerBoxActive = new StyleBoxFlat(sheet.SecondaryPalette.Element);
+        var tabContainerBoxActive = new StyleBoxFlat(Color.FromHex("#5E2622"));
+        tabContainerBoxActive.BorderColor = Color.FromHex("#B23A3A");
+        tabContainerBoxActive.BorderThickness = new Thickness(0, 0, 0, 2);
         tabContainerBoxActive.SetContentMarginOverride(StyleBox.Margin.Horizontal, 5);
-        var tabContainerBoxInactive = new StyleBoxFlat(sheet.SecondaryPalette.Background);
+        var tabContainerBoxInactive = new StyleBoxFlat(Color.FromHex("#171111"));
         tabContainerBoxInactive.SetContentMarginOverride(StyleBox.Margin.Horizontal, 5);
 
         return

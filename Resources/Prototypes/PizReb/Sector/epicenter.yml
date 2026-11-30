@@ -1,6 +1,7 @@
 - type: entity
   id: PizRebEpicenter
   name: pizreb-epicenter-name
+  suffix: PizReb
   description: pizreb-epicenter-desc
   components:
   - type: PizRebEpicenter

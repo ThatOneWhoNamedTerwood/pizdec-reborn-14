@@ -1,11 +1,13 @@
 - type: entity
   id: PizRebSector
+  suffix: PizReb
   parent: BaseGameRule
   components:
   - type: PizRebSectorRule
 
 - type: entity
   id: PizRebSectorTimer
+  suffix: PizReb
   parent: BaseGameRule
   components:
   - type: MaxTimeRestartRule

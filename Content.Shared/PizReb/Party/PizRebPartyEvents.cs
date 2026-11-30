@@ -17,12 +17,21 @@ public sealed class PizRebPartyStateEvent : EntityEventArgs
     public bool SelfReady;
     public bool HostSpawned;
     public string Faction = string.Empty;
+    public Dictionary<string, string> MemberRoles = new();
+    public List<string> AvailableRoles = new();
+    public string MyRole = string.Empty;
 }
 
 [Serializable, NetSerializable]
 public sealed class PizRebPartyFactionEvent : EntityEventArgs
 {
     public string Faction = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class PizRebPartyRoleEvent : EntityEventArgs
+{
+    public string Role = string.Empty;
 }
 
 [Serializable, NetSerializable]

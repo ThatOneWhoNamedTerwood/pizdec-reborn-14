@@ -14,15 +14,12 @@ public sealed class OptionButtonSheetlet<T> : Sheetlet<T> where T : PalettedStyl
     {
         IIconConfig iconCfg = sheet;
 
-        var invertedTriangleTex =
-            sheet.GetTextureOr(iconCfg.InvertedTriangleIconPath, NanotrasenStylesheet.TextureRoot);
-
         return
         [
             E<OptionButton>().Box(StyleBoxHelpers.RoundedStyleBox(sheet)),
-            E<TextureRect>()
+            E<Label>()
                 .Class(OptionButton.StyleClassOptionTriangle)
-                .Prop(TextureRect.StylePropertyTexture, invertedTriangleTex),
+                .FontColor(sheet.HighlightPalette.Text),
             E<Label>().Class(OptionButton.StyleClassOptionButton).AlignMode(Label.AlignMode.Center),
             E<PanelContainer>()
                 .Class(OptionButton.StyleClassOptionsBackground)

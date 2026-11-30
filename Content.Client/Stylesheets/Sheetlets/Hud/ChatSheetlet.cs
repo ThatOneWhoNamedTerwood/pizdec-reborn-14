@@ -15,27 +15,30 @@ public sealed class ChatSheetlet<T> : Sheetlet<T> where T: PalettedStylesheet, I
     {
         IButtonConfig btnCfg = sheet;
 
-        var chatColor = sheet.SecondaryPalette.Background.WithAlpha(221.0f / 255.0f);
-        var chatBg = new StyleBoxFlat(chatColor);
-
-        var chatChannelButtonTex =
-            sheet.GetTextureOr(btnCfg.RoundedButtonBorderedPath, NanotrasenStylesheet.TextureRoot);
-        var chatChannelButton = new StyleBoxTexture
+        var chatBg = new StyleBoxFlat
         {
-            Texture = chatChannelButtonTex,
+            BackgroundColor = Color.FromHex("#0C0909E6"),
+            BorderColor = Color.FromHex("#DED0C84D"),
+            BorderThickness = new Thickness(1),
         };
-        chatChannelButton.SetPatchMargin(StyleBox.Margin.All, 5);
-        chatChannelButton.SetPadding(StyleBox.Margin.All, 2);
 
-        var chatFilterButtonTex =
-            sheet.GetTextureOr(btnCfg.RoundedButtonBorderedPath, NanotrasenStylesheet.TextureRoot);
-        var chatFilterButton = new StyleBoxTexture
+        var chatChannelButton = new StyleBoxFlat
         {
-            Texture = chatFilterButtonTex,
+            BackgroundColor = Color.FromHex("#171111F2"),
+            BorderColor = Color.FromHex("#6E4C45"),
+            BorderThickness = new Thickness(1),
         };
-        chatFilterButton.SetPatchMargin(StyleBox.Margin.All, 5);
-        chatFilterButton.SetPadding(StyleBox.Margin.All, 2);
+        chatChannelButton.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
+        chatChannelButton.SetContentMarginOverride(StyleBox.Margin.Vertical, 1);
 
+        var chatFilterButton = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#171111F2"),
+            BorderColor = Color.FromHex("#6E4C45"),
+            BorderThickness = new Thickness(1),
+        };
+        chatFilterButton.SetContentMarginOverride(StyleBox.Margin.Horizontal, 4);
+        chatFilterButton.SetContentMarginOverride(StyleBox.Margin.Vertical, 1);
         return
         [
             E<PanelContainer>()

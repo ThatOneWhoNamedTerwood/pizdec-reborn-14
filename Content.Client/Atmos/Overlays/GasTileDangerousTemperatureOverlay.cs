@@ -96,14 +96,14 @@ public sealed partial class GasTileDangerousTemperatureOverlay : Overlay
         switch (tempK)
         {
             case < deepFreezeK:
-                resultingColor = Color.FromHex("#330066");
+                resultingColor = Color.FromHex("#49241C");
                 resultingColor.A = 0.7f;
                 break;
             case < freezeStartK:
                 // Interpolate Deep Purple -> Blue
                 // Range: 123.15 to 223.15 (Span: 100)
                 resultingColor = Color.InterpolateBetween(
-                    Color.FromHex("#330066"),
+                    Color.FromHex("#49241C"),
                     Color.Blue,
                     (tempK - deepFreezeK) * 0.01f);
                 resultingColor.A = 0.6f;

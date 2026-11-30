@@ -27,6 +27,7 @@
   parent: MarkerBase
   id: BossDarknessBlock
   name: darkness
+  suffix: PizReb
   components:
   - type: Sprite
     layers:
@@ -37,6 +38,7 @@
   parent: MarkerBase
   id: BossPhaseTwoMarker
   name: boss phase two marker
+  suffix: PizReb
   components:
   - type: Sprite
     layers:
@@ -45,6 +47,7 @@
 
 - type: entity
   id: BossShockwave
+  suffix: PizReb
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -59,6 +62,7 @@
 
 - type: entity
   id: BossTwilightWave
+  suffix: PizReb
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -73,6 +77,7 @@
 
 - type: entity
   id: BossTwilightCracks
+  suffix: PizReb
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -88,6 +93,7 @@
 
 - type: entity
   id: BossWeaponArcNone
+  suffix: PizReb
   categories: [ HideSpawnMenu ]
   components:
   - type: TimedDespawn
@@ -97,6 +103,7 @@
 - type: entity
   parent: BaseBullet
   id: BossArcaneBarrage
+  suffix: PizReb
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -119,6 +126,7 @@
   parent: SimpleSpaceMobBase
   id: MobBossHoloparasite
   name: holoparasite
+  suffix: PizReb
   description: A hostile holographic guardian.
   components:
   - type: HTN
@@ -163,6 +171,7 @@
   parent: SimpleSpaceMobBase
   id: MobTenHourBurstMan
   name: 10 hours burst man
+  suffix: PizReb
   description: A tall dark figure. It does not stop.
   components:
   - type: Sprite

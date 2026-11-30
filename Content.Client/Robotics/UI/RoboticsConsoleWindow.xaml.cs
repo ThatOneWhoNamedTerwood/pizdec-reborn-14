@@ -127,7 +127,7 @@ public sealed partial class RoboticsConsoleWindow : FancyWindow
             < 0.4f => "#EF973C", // orange
             < 0.6f => "#E8CB2D", // yellow
             < 0.8f => "#30CC19", // green
-            _ => "#00D3B8" // cyan
+            _ => "#984B3A" // cyan
         };
 
         var hpPercentColor = data.HpPercent switch {
@@ -135,7 +135,7 @@ public sealed partial class RoboticsConsoleWindow : FancyWindow
             < 0.4f => "#EF973C", // orange
             < 0.6f => "#E8CB2D", // yellow
             < 0.8f => "#30CC19", // green
-            _ => "#00D3B8" // cyan
+            _ => "#984B3A" // cyan
         };
 
         var text = new FormattedMessage();

@@ -10,60 +10,21 @@ using static Content.Client.Stylesheets.StylesheetHelpers;
 namespace Content.Client.Stylesheets.Sheetlets;
 
 [CommonSheetlet]
-public sealed class MonotoneButtonSheetlet<T> : Sheetlet<T> where T : IButtonConfig
+public sealed class MonotoneButtonSheetlet<T> : Sheetlet<T> where T : PalettedStylesheet, IButtonConfig
 {
     public override StyleRule[] GetRules(T sheet, object config)
     {
-        // Monotone (unfilled)
-        var monotoneButton = new StyleBoxTexture
+        var monotoneButton = StyleBoxHelpers.RoundedStyleBox(sheet);
+        var monotonePressed = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(sheet.MonotoneBaseButtonPath, NanotrasenStylesheet.TextureRoot)
+            BackgroundColor = Color.FromHex("#5E2622"),
+            BorderColor = Color.FromHex("#B23A3A"),
+            BorderThickness = new Thickness(1),
+            ContentMarginTopOverride = 2,
+            ContentMarginBottomOverride = 2,
+            ContentMarginLeftOverride = 14,
+            ContentMarginRightOverride = 14,
         };
-        monotoneButton.SetPatchMargin(StyleBox.Margin.All, 11);
-        monotoneButton.SetPadding(StyleBox.Margin.All, 1);
-        monotoneButton.SetContentMarginOverride(StyleBox.Margin.Vertical, 2);
-        monotoneButton.SetContentMarginOverride(StyleBox.Margin.Horizontal, 14);
-
-        var monotoneButtonOpenLeft = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = sheet.GetTextureOr(sheet.MonotoneOpenLeftButtonPath, NanotrasenStylesheet.TextureRoot)
-        };
-
-        var monotoneButtonOpenRight = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = sheet.GetTextureOr(sheet.MonotoneOpenRightButtonPath, NanotrasenStylesheet.TextureRoot)
-        };
-
-        var monotoneButtonOpenBoth = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = sheet.GetTextureOr(sheet.MonotoneOpenBothButtonPath, NanotrasenStylesheet.TextureRoot)
-        };
-
-        // Monotone (filled)
-        var buttonTex = sheet.GetTextureOr(sheet.OpenLeftButtonPath, NanotrasenStylesheet.TextureRoot);
-        var monotoneFilledButton = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = buttonTex
-        };
-
-        var monotoneFilledButtonOpenLeft = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = new AtlasTexture(buttonTex, UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(14, 24))),
-        };
-        monotoneFilledButtonOpenLeft.SetPatchMargin(StyleBox.Margin.Left, 0);
-
-        var monotoneFilledButtonOpenRight = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = new AtlasTexture(buttonTex, UIBox2.FromDimensions(new Vector2(0, 0), new Vector2(14, 24))),
-        };
-        monotoneFilledButtonOpenRight.SetPatchMargin(StyleBox.Margin.Right, 0);
-
-        var monotoneFilledButtonOpenBoth = new StyleBoxTexture(monotoneButton)
-        {
-            Texture = new AtlasTexture(buttonTex, UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(3, 24))),
-        };
-        monotoneFilledButtonOpenBoth.SetPatchMargin(StyleBox.Margin.Horizontal, 0);
-
 
         return
         [
@@ -72,33 +33,33 @@ public sealed class MonotoneButtonSheetlet<T> : Sheetlet<T> where T : IButtonCon
                 .Box(monotoneButton),
             E<MonotoneButton>()
                 .Class(StyleClass.ButtonOpenLeft)
-                .Box(monotoneButtonOpenLeft),
+                .Box(monotoneButton),
             E<MonotoneButton>()
                 .Class(StyleClass.ButtonOpenRight)
-                .Box(monotoneButtonOpenRight),
+                .Box(monotoneButton),
             E<MonotoneButton>()
                 .Class(StyleClass.ButtonOpenBoth)
-                .Box(monotoneButtonOpenBoth),
+                .Box(monotoneButton),
 
             // Filled
             E<MonotoneButton>()
                 .PseudoPressed()
-                .Box(monotoneFilledButton)
+                .Box(monotonePressed)
                 .Prop(Button.StylePropertyModulateSelf, Color.White),
             E<MonotoneButton>()
                 .Class(StyleClass.ButtonOpenLeft)
                 .PseudoPressed()
-                .Box(monotoneFilledButtonOpenLeft)
+                .Box(monotonePressed)
                 .Prop(Button.StylePropertyModulateSelf, Color.White),
             E<MonotoneButton>()
                 .Class(StyleClass.ButtonOpenRight)
                 .PseudoPressed()
-                .Box(monotoneFilledButtonOpenRight)
+                .Box(monotonePressed)
                 .Prop(Button.StylePropertyModulateSelf, Color.White),
             E<MonotoneButton>()
                 .Class(StyleClass.ButtonOpenBoth)
                 .PseudoPressed()
-                .Box(monotoneFilledButtonOpenBoth)
+                .Box(monotonePressed)
                 .Prop(Button.StylePropertyModulateSelf, Color.White),
         ];
     }

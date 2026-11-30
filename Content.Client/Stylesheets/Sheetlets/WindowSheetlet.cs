@@ -22,35 +22,30 @@ public sealed class WindowSheetlet<T> : Sheetlet<T>
         IWindowConfig windowCfg = sheet;
         IIconConfig iconCfg = sheet;
 
-        var headerStylebox = new StyleBoxTexture
+        var headerStylebox = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(windowCfg.WindowHeaderTexturePath, NanotrasenStylesheet.TextureRoot),
-            PatchMarginBottom = 3,
-            ExpandMarginBottom = 3,
+            BackgroundColor = Color.FromHex("#1A1212FF"),
+            BorderColor = Color.FromHex("#DED0C86E"),
+            BorderThickness = new Thickness(0, 0, 0, 1),
             ContentMarginBottomOverride = 0,
         };
-        // TODO: This would probably be better palette-based but we can leave it for now.
-        var headerAlertStylebox = new StyleBoxTexture
+        var headerAlertStylebox = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(windowCfg.WindowHeaderAlertTexturePath, NanotrasenStylesheet.TextureRoot),
-            PatchMarginBottom = 3,
-            ExpandMarginBottom = 3,
+            BackgroundColor = Color.FromHex("#5E2622FF"),
             ContentMarginBottomOverride = 0,
         };
-        var backgroundBox = new StyleBoxTexture()
+        var backgroundBox = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(windowCfg.WindowBackgroundPath, NanotrasenStylesheet.TextureRoot),
-            Modulate = Color.FromHex("#000000D9"),
+            BackgroundColor = Color.FromHex("#0C0909F2"),
+            BorderColor = Color.FromHex("#DED0C855"),
+            BorderThickness = new Thickness(1),
         };
-        backgroundBox.SetPatchMargin(StyleBox.Margin.Horizontal | StyleBox.Margin.Bottom, 2);
-        backgroundBox.SetExpandMargin(StyleBox.Margin.Horizontal | StyleBox.Margin.Bottom, 2);
-        var borderedBackgroundBox = new StyleBoxTexture
+        var borderedBackgroundBox = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(windowCfg.WindowBackgroundBorderedPath, NanotrasenStylesheet.TextureRoot),
-            Modulate = Color.FromHex("#000000D9"),
-        };
-        borderedBackgroundBox.SetPatchMargin(StyleBox.Margin.All, 2);
-        var closeButtonTex = sheet.GetTextureOr(iconCfg.CrossIconPath, NanotrasenStylesheet.TextureRoot);
+            BackgroundColor = Color.FromHex("#0C0909F2"),
+            BorderColor = Color.FromHex("#DED0C88C"),
+            BorderThickness = new Thickness(1),
+        };        var closeButtonTex = sheet.GetTextureOr(iconCfg.CrossIconPath, NanotrasenStylesheet.TextureRoot);
 
         var leftPanel = StyleBoxHelpers.OpenLeftStyleBox(sheet);
         leftPanel.SetPadding(StyleBox.Margin.All, 0.0f);
@@ -128,7 +123,7 @@ public sealed class WindowSheetlet<T> : Sheetlet<T>
             E<Label>()
                 .Class("WindowFooterText") // TODO: hardcoding font
                 .Prop(Label.StylePropertyFont, sheet.BaseFont.GetFont(8))
-                .Prop(Label.StylePropertyFontColor, Color.FromHex("#757575")),
+                .Prop(Label.StylePropertyFontColor, Color.FromHex("#8F7A74")),
         ];
     }
 }

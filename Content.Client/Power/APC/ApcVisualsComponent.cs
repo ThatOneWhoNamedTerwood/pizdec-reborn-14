@@ -64,7 +64,7 @@ public sealed partial class ApcVisualsComponent : Component
     /// The color of the light emitted when the APC has been emagged.
     /// </summary>
     [DataField]
-    public Color EmaggedScreenColor = Color.FromHex("#1f48d6");
+    public Color EmaggedScreenColor = Color.FromHex("#A36051");
 
     #endregion Screen
 }

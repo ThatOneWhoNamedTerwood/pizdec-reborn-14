@@ -9,7 +9,7 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
 {
     private static readonly Color ColorNormal = Color.FromHex("#9c7674");
     private static readonly Color ColorHovered = Color.FromHex("#b9908e");
-    private static readonly Color ColorPressed = Color.FromHex("#789B8C");
+    private static readonly Color ColorPressed = Color.FromHex("#918481");
     private readonly TextureRect? _textureRect;
     private readonly ChatUIController _chatUIController;
 

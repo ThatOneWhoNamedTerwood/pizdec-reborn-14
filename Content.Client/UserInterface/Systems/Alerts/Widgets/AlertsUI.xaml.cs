@@ -18,6 +18,11 @@ public sealed partial class AlertsUI : UIWidget
     private readonly Dictionary<AlertKey, AlertControl> _alertControls = new();
     private readonly ISawmill _sawmill;
 
+    public bool SlotBackgrounds { get; set; }
+    public bool UseGrid { get; set; }
+
+    private Container ActiveContainer => UseGrid ? AlertGrid : AlertContainer;
+
     public AlertsUI()
     {
         _sawmill = Logger.GetSawmill("alert");
@@ -67,7 +72,7 @@ public sealed partial class AlertsUI : UIWidget
             _alertControls.Remove(alertKeyToRemove, out var control);
             if (control == null)
                 return true;
-            AlertContainer.Children.Remove(control);
+            ActiveContainer.Children.Remove(control);
         }
 
         return false;
@@ -103,7 +108,7 @@ public sealed partial class AlertsUI : UIWidget
             else
             {
                 if (existingAlertControl != null)
-                    AlertContainer.Children.Remove(existingAlertControl);
+                    ActiveContainer.Children.Remove(existingAlertControl);
 
                 // this is a new alert + alert key or just a different alert with the same
                 // key, create the control and add it in the appropriate order
@@ -113,24 +118,24 @@ public sealed partial class AlertsUI : UIWidget
                 if (alertOrderPrototype != null)
                 {
                     var added = false;
-                    foreach (var alertControl in AlertContainer.Children)
+                    foreach (var alertControl in ActiveContainer.Children)
                     {
                         if (alertOrderPrototype.Compare(newAlert, ((AlertControl) alertControl).Alert) >= 0)
                             continue;
 
                         var idx = alertControl.GetPositionInParent();
-                        AlertContainer.Children.Add(newAlertControl);
+                        ActiveContainer.Children.Add(newAlertControl);
                         newAlertControl.SetPositionInParent(idx);
                         added = true;
                         break;
                     }
 
                     if (!added)
-                        AlertContainer.Children.Add(newAlertControl);
+                        ActiveContainer.Children.Add(newAlertControl);
                 }
                 else
                 {
-                    AlertContainer.Children.Add(newAlertControl);
+                    ActiveContainer.Children.Add(newAlertControl);
                 }
 
                 _alertControls[newAlert.AlertKey] = newAlertControl;
@@ -144,7 +149,7 @@ public sealed partial class AlertsUI : UIWidget
         if (alertState.ShowCooldown)
             cooldown = alertState.Cooldown;
 
-        var alertControl = new AlertControl(alert, alertState.Severity)
+        var alertControl = new AlertControl(alert, alertState.Severity, SlotBackgrounds)
         {
             Cooldown = cooldown
         };

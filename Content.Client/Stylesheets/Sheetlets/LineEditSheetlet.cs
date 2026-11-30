@@ -25,13 +25,13 @@ public sealed class LineEditSheetlet<T> : Sheetlet<T> where T : PalettedStyleshe
             // TODO: Hardcoded colors bad, kill.
             E<LineEdit>()
                 .Class(LineEdit.StyleClassLineEditNotEditable)
-                .Prop("font-color", new Color(192, 192, 192)),
+                .Prop("font-color", Color.FromHex("#8F7A74")),
             E<LineEdit>()
                 .Pseudo(LineEdit.StylePseudoClassPlaceholder)
-                .Prop("font-color", Color.Gray),
+                .Prop("font-color", Color.FromHex("#6E4C45")),
             E<TextEdit>()
                 .Pseudo(TextEdit.StylePseudoClassPlaceholder)
-                .Prop("font-color", Color.Gray),
+                .Prop("font-color", Color.FromHex("#6E4C45")),
         ];
     }
 }

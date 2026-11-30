@@ -29,6 +29,9 @@ public sealed partial class VoteUIController : UIController
             case SeparatedChatGameScreen separated:
                 _votes.SetPopupContainer(separated.VoteMenu);
                 break;
+            case DockGameScreen dock:
+                _votes.SetPopupContainer(dock.VoteMenu);
+                break;
         }
     }
 

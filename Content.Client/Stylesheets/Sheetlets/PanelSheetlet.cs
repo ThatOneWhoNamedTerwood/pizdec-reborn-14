@@ -75,15 +75,15 @@ public sealed class PanelSheetlet<T> : Sheetlet<T> where T : PalettedStylesheet,
                 .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.TranslucentStyleBox(sheet)),
             E()
                 .Class(StyleClass.BackgroundPanelDark)
-                .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.BaseStyleBox(sheet))
+                .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.RoundedStyleBox(sheet))
                 .Modulate(sheet.SecondaryPalette.BackgroundDark),
              E()
                 .Class(StyleClass.BackgroundPanelOpenLeft)
-                .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.OpenLeftStyleBox(sheet))
+                .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.RoundedStyleBox(sheet))
                 .Modulate(sheet.SecondaryPalette.Background),
             E()
                 .Class(StyleClass.BackgroundPanelOpenRight)
-                .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.OpenRightStyleBox(sheet))
+                .Prop(PanelContainer.StylePropertyPanel, StyleBoxHelpers.RoundedStyleBox(sheet))
                 .Modulate(sheet.SecondaryPalette.Background)
         ];
     }

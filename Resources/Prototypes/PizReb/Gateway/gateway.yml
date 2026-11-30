@@ -73,6 +73,7 @@
   parent: MarkerBase
   id: GatewayMissionSpawnPoint
   name: gateway mission spawn point
+  suffix: PizReb
   components:
   - type: Sprite
     layers:
@@ -83,6 +84,7 @@
   parent: MarkerBase
   id: GatewayMissionObjectiveSpawn
   name: gateway mission objective spawn
+  suffix: PizReb
   components:
   - type: Sprite
     layers:
@@ -92,6 +94,7 @@
   parent: MarkerBase
   id: GatewayMissionKillSpawn
   name: gateway mission kill spawn
+  suffix: PizReb
   components:
   - type: Sprite
     layers:
@@ -102,6 +105,7 @@
   parent: BaseStructure
   id: GatewayReturnPortal
   name: gateway return portal
+  suffix: PizReb
   description: A gateway leading back to the station.
   components:
   - type: Sprite
@@ -157,6 +161,7 @@
   parent: BaseComputer
   id: GatewayMissionTerminal
   name: gateway terminal
+  suffix: PizReb
   description: A terminal linked to the gateway. Activating it completes the mission.
   components:
   - type: ComputerVisuals

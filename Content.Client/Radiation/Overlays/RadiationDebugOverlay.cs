@@ -26,7 +26,7 @@ public sealed partial class RadiationDebugOverlay : Overlay
         _radiation = _entityManager.System<RadiationSystem>();
         _mapSystem = _entityManager.System<SharedMapSystem>();
 
-        _font = new VectorFont(_cache.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Regular.ttf"), 8);
+        _font = new VectorFont(_cache.GetResource<FontResource>("/Fonts/PizPixel/PizPixel-Regular.ttf"), 8);
     }
 
     protected override void Draw(in OverlayDrawArgs args)

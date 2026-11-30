@@ -17,7 +17,7 @@
     </BoxContainer>
     <RichTextLabel Name="NoteLabel" />
     <Label Name="ExpiresLabel" Text="{Loc admin-note-editor-expiry-label}" Visible="False" />
-    <Label Name="ExtraLabel" Visible="False" Modulate="#1AA7EC" />
+    <Label Name="ExtraLabel" Visible="False" Modulate="#B26453" />
     <Label Name="EditedLabel" Visible="False" />
     <controls:Separator StyleClasses="LowDivider" Name="Separator"/>
 </BoxContainer>

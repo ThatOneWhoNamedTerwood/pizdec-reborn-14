@@ -1,5 +1,6 @@
 using Content.Client.Stylesheets.SheetletConfigs;
 using Content.Client.Stylesheets.Stylesheets;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using static Content.Client.Stylesheets.StylesheetHelpers;
@@ -13,18 +14,28 @@ public sealed class CheckboxSheetlet<T> : Sheetlet<T> where T : PalettedStyleshe
     {
         ICheckboxConfig checkboxCfg = sheet;
 
-        var uncheckedTex = sheet.GetTextureOr(checkboxCfg.CheckboxUncheckedPath, NanotrasenStylesheet.TextureRoot);
-        var checkedTex = sheet.GetTextureOr(checkboxCfg.CheckboxCheckedPath, NanotrasenStylesheet.TextureRoot);
+        var uncheckedBox = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#120D0D"),
+            BorderColor = Color.FromHex("#6E4C45"),
+            BorderThickness = new Thickness(1),
+        };
 
+        var checkedBox = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#B23A3A"),
+            BorderColor = Color.FromHex("#DED0C8"),
+            BorderThickness = new Thickness(1),
+        };
         return
         [
-            E<TextureRect>()
+            E<PanelContainer>()
                 .Class(CheckBox.StyleClassCheckBox)
-                .Prop(TextureRect.StylePropertyTexture, uncheckedTex),
-            E<TextureRect>()
+                .Panel(uncheckedBox),
+            E<PanelContainer>()
                 .Class(CheckBox.StyleClassCheckBox)
                 .Class(CheckBox.StyleClassCheckBoxChecked)
-                .Prop(TextureRect.StylePropertyTexture, checkedTex),
+                .Panel(checkedBox),
             E<BoxContainer>()
                 .Class(CheckBox.StyleClassCheckBox)
                 .Prop(BoxContainer.StylePropertySeparation, 10),

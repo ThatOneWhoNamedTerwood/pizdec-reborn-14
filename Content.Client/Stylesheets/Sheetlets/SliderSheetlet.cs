@@ -14,36 +14,31 @@ public sealed class SliderSheetlet<T> : Sheetlet<T> where T: PalettedStylesheet,
     {
         ISliderConfig sliderCfg = sheet;
 
-        var sliderFillTex = sheet.GetTextureOr(sliderCfg.SliderFillPath, NanotrasenStylesheet.TextureRoot);
-
-        var sliderFillBox = new StyleBoxTexture
+        var sliderFillBox = new StyleBoxFlat
         {
-            Texture = sliderFillTex,
-            Modulate = sheet.PositivePalette.TextDark,
+            BackgroundColor = Color.FromHex("#B23A3A"),
         };
 
-        var sliderBackBox = new StyleBoxTexture
+        var sliderBackBox = new StyleBoxFlat
         {
-            Texture = sliderFillTex,
-            Modulate = sheet.SecondaryPalette.BackgroundDark,
+            BackgroundColor = Color.FromHex("#2A1E16"),
+            BorderColor = Color.FromHex("#6E4C45"),
+            BorderThickness = new Thickness(1),
         };
 
-        var sliderForeBox = new StyleBoxTexture
+        var sliderForeBox = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(sliderCfg.SliderOutlinePath, NanotrasenStylesheet.TextureRoot),
-            Modulate = Color.FromHex("#494949") // TODO: Unhardcode.
+            BackgroundColor = Color.FromHex("#171111"),
+            BorderColor = Color.FromHex("#6E4C45"),
+            BorderThickness = new Thickness(1),
         };
 
-        var sliderGrabBox = new StyleBoxTexture
+        var sliderGrabBox = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(sliderCfg.SliderGrabber, NanotrasenStylesheet.TextureRoot),
+            BackgroundColor = Color.FromHex("#DED0C8"),
+            BorderColor = Color.FromHex("#0C0909"),
+            BorderThickness = new Thickness(1),
         };
-
-        sliderFillBox.SetPatchMargin(StyleBox.Margin.All, 12);
-        sliderBackBox.SetPatchMargin(StyleBox.Margin.All, 12);
-        sliderForeBox.SetPatchMargin(StyleBox.Margin.All, 12);
-        sliderGrabBox.SetPatchMargin(StyleBox.Margin.All, 12);
-
         // var sliderFillGreen = new StyleBoxTexture(sliderFillBox) { Modulate = Color.LimeGreen };
         // var sliderFillRed = new StyleBoxTexture(sliderFillBox) { Modulate = Color.Red };
         // var sliderFillBlue = new StyleBoxTexture(sliderFillBox) { Modulate = Color.Blue };

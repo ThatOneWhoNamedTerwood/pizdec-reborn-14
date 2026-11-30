@@ -21,7 +21,47 @@ public sealed partial class PizRebPartySystem : EntitySystem
         public NetUserId Host;
         public string Faction = "Independent";
         public readonly HashSet<NetUserId> Members = new();
+        public readonly Dictionary<NetUserId, string> Roles = new();
     }
+
+    public static readonly Dictionary<string, List<(string Job, int Limit)>> FactionRoles = new()
+    {
+        ["Nanotrasen"] = new()
+        {
+            ("PizRebLeaderNanotrasen", 1),
+            ("PizRebFactionNanotrasen", 2),
+            ("PizRebMedicNanotrasen", 1),
+            ("PizRebEngineerNanotrasen", 1),
+        },
+        ["Syndicate"] = new()
+        {
+            ("PizRebLeaderSyndicate", 1),
+            ("PizRebFactionSyndicate", 2),
+            ("PizRebMedicSyndicate", 1),
+            ("PizRebEngineerSyndicate", 1),
+        },
+        ["Gorlex"] = new()
+        {
+            ("PizRebLeaderGorlex", 1),
+            ("PizRebFactionGorlex", 2),
+            ("PizRebMedicGorlex", 1),
+            ("PizRebEngineerGorlex", 1),
+        },
+        ["Pirates"] = new()
+        {
+            ("PizRebLeaderPirates", 1),
+            ("PizRebFactionPirates", 2),
+            ("PizRebMedicPirates", 1),
+            ("PizRebEngineerPirates", 1),
+        },
+        ["Independent"] = new()
+        {
+            ("PizRebLeaderIndependent", 1),
+            ("PizRebFactionIndependent", 2),
+            ("PizRebMedicIndependent", 1),
+            ("PizRebEngineerIndependent", 1),
+        },
+    };
 
     public static readonly string[] Factions =
     {
@@ -57,6 +97,7 @@ public sealed partial class PizRebPartySystem : EntitySystem
         SubscribeNetworkEvent<PizRebPartyLeaveEvent>(OnLeave);
         SubscribeNetworkEvent<PizRebPartyKickEvent>(OnKick);
         SubscribeNetworkEvent<PizRebPartyFactionEvent>(OnFaction);
+        SubscribeNetworkEvent<PizRebPartyRoleEvent>(OnRole);
         SubscribeNetworkEvent<PizRebPartyReadyEvent>(OnReady);
         SubscribeNetworkEvent<PizRebFriendAddEvent>(OnFriendRequest);
         SubscribeNetworkEvent<PizRebFriendAcceptEvent>(OnFriendAccept);
@@ -82,6 +123,64 @@ public sealed partial class PizRebPartySystem : EntitySystem
         Broadcast(party);
     }
 
+    private void OnRole(PizRebPartyRoleEvent ev, EntitySessionEventArgs args)
+    {
+        var user = args.SenderSession.UserId;
+
+        if (!_partyByMember.TryGetValue(user, out var party))
+            return;
+
+        if (!FactionRoles.TryGetValue(party.Faction, out var roles))
+            return;
+
+        var entry = roles.FirstOrDefault(role => role.Job == ev.Role);
+
+        if (string.IsNullOrEmpty(entry.Job))
+            return;
+
+        party.Roles.TryGetValue(user, out var current);
+
+        if (current == ev.Role)
+            return;
+
+        var taken = party.Roles.Count(pair => pair.Value == ev.Role && pair.Key != user);
+
+        if (taken >= entry.Limit)
+            return;
+
+        party.Roles[user] = ev.Role;
+        Broadcast(party);
+    }
+
+    public string GetRoleJob(NetUserId user)
+    {
+        return _partyByMember.TryGetValue(user, out var party) && party.Roles.TryGetValue(user, out var role)
+            ? role
+            : string.Empty;
+    }
+
+    public string AssignDefaultRole(Party party, NetUserId user)
+    {
+        if (party.Roles.TryGetValue(user, out var existing))
+            return existing;
+
+        if (!FactionRoles.TryGetValue(party.Faction, out var roles))
+            return string.Empty;
+
+        foreach (var (job, limit) in roles)
+        {
+            var taken = party.Roles.Count(pair => pair.Value == job);
+
+            if (taken >= limit)
+                continue;
+
+            party.Roles[user] = job;
+            return job;
+        }
+
+        return string.Empty;
+    }
+
     public void SetFaction(NetUserId host, string faction)
     {
         if (!_partiesByHost.TryGetValue(host, out var party) || !Factions.Contains(faction))
@@ -91,6 +190,7 @@ public sealed partial class PizRebPartySystem : EntitySystem
             return;
 
         party.Faction = faction;
+        party.Roles.Clear();
         Broadcast(party);
     }
 
@@ -403,15 +503,6 @@ public sealed partial class PizRebPartySystem : EntitySystem
 
         var targetName = Display(target.UserId);
 
-        if (!IsFriend(actor.UserId, target.UserId))
-        {
-            ev.Verbs.Add(new Verb
-            {
-                Text = "Добавить в друзья",
-                Act = () => RequestFriend(actor.UserId, targetName),
-            });
-        }
-
         if (_partyByMember.TryGetValue(actor.UserId, out var party) && party.Host == actor.UserId &&
             !party.Members.Contains(target.UserId))
         {
@@ -489,6 +580,21 @@ public sealed partial class PizRebPartySystem : EntitySystem
             state.IsHost = party.Host == user;
             state.HostSpawned = IsHostSpawned(party.Host);
             state.Faction = party.Faction;
+            state.MyRole = GetRoleJob(user);
+
+            foreach (var member in party.Members)
+                state.MemberRoles[Display(member)] = party.Roles.GetValueOrDefault(member, string.Empty);
+
+            if (FactionRoles.TryGetValue(party.Faction, out var factionRoles))
+            {
+                foreach (var (job, limit) in factionRoles)
+                {
+                    var taken = party.Roles.Count(pair => pair.Value == job);
+
+                    if (taken < limit)
+                        state.AvailableRoles.Add(job);
+                }
+            }
 
             foreach (var member in party.Members)
             {

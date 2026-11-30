@@ -39,44 +39,49 @@ namespace Content.Client.UserInterface.Controls
 
         // I tried to find a way not to have five textures here, but the other
         // options were worse.
-        public TextureRect TrackFill { get; }
-        public TextureRect TrackOutline { get; }
-        public TextureRect ThumbFill { get; }
-        public TextureRect ThumbOutline { get; }
-        public TextureRect Symbol { get; }
+        public PanelContainer TrackFill { get; }
+        public PanelContainer TrackOutline { get; }
+        public PanelContainer ThumbFill { get; }
+        public PanelContainer ThumbOutline { get; }
+        public PanelContainer Symbol { get; }
 
         public SwitchButton()
         {
             ToggleMode = true;
 
-            TrackFill = new TextureRect
+            TrackFill = new PanelContainer
             {
                 StyleClasses = { StyleClassTrackFill },
                 VerticalAlignment = VAlignment.Center,
+                MinSize = new Vector2(34, 18),
             };
 
-            TrackOutline = new TextureRect
+            TrackOutline = new PanelContainer
             {
                 StyleClasses = { StyleClassTrackOutline },
                 VerticalAlignment = VAlignment.Center,
+                MinSize = new Vector2(34, 18),
             };
 
-            ThumbFill = new TextureRect
+            ThumbFill = new PanelContainer
             {
                 StyleClasses = { StyleClassThumbFill },
                 VerticalAlignment = VAlignment.Center,
+                MinSize = new Vector2(14, 14),
             };
 
-            ThumbOutline = new TextureRect
+            ThumbOutline = new PanelContainer
             {
                 StyleClasses = { StyleClassThumbOutline },
                 VerticalAlignment = VAlignment.Center,
+                MinSize = new Vector2(14, 14),
             };
 
-            Symbol = new TextureRect
+            Symbol = new PanelContainer
             {
                 StyleClasses = { StyleClassSymbol },
                 VerticalAlignment = VAlignment.Center,
+                MinSize = new Vector2(6, 6),
             };
 
             Label = new Label();

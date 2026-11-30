@@ -51,7 +51,7 @@ public sealed partial class PizRebHealthOverlay : Overlay
         _mobState = _entMan.System<MobStateSystem>();
         _transform = _entMan.System<SharedTransformSystem>();
         _interaction = _entMan.System<SharedInteractionSystem>();
-        _font = _cache.GetFont("/Fonts/NotoSans/NotoSans-Bold.ttf", 12);
+        _font = _cache.GetFont("/Fonts/PizPixel/PizPixel-Bold.ttf", 12);
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)

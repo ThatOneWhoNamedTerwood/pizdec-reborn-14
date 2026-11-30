@@ -23,7 +23,7 @@ public partial class NanotrasenStylesheet : CommonStylesheet
         { typeof(TextureResource), [TextureRoot] },
     };
 
-    private const int PrimaryFontSize = 12;
+    private const int PrimaryFontSize = 14;
     private const int FontSizeStep = 2;
 
     // why? see InterfaceStylesheet.cs
@@ -50,7 +50,7 @@ public partial class NanotrasenStylesheet : CommonStylesheet
                 Element<TextureRect>()
                     .Class("NTLogoDark")
                     .Prop(TextureRect.StylePropertyTexture, GetTexture(new ResPath("ntlogo.svg.png")))
-                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#757575")),
+                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#8F7A74")),
             ],
             // Finally, load all the other sheetlets.
             GetAllSheetletRules<PalettedStylesheet, CommonSheetletAttribute>(man),

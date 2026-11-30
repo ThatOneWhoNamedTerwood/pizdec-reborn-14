@@ -26,6 +26,7 @@
   parent: BaseItem
   id: CyberImplantLeroisTendons
   name: Leroi's tendons
+  suffix: PizReb
   description: Reinforced leg tendons that make you noticeably faster.
   components:
   - type: Sprite
@@ -44,6 +45,7 @@
   parent: BaseItem
   id: CyberImplantGorillaArmsMk3
   name: gorilla arms mk3
+  suffix: PizReb
   description: Reinforced cybernetic arms. Hits harder and pushes the target away.
   components:
   - type: Sprite
@@ -68,6 +70,7 @@
   parent: BaseItem
   id: CyberImplantGorillaArmsMk4
   name: gorilla arms mk4
+  suffix: PizReb
   description: Top-tier cybernetic arms. Devastating punches.
   components:
   - type: Sprite
@@ -92,6 +95,7 @@
   parent: BaseItem
   id: CyberImplantSubdermalArmor
   name: subdermal armor
+  suffix: PizReb
   description: A web of reinforced plates under the skin. Reduces mechanical damage by 15%.
   components:
   - type: Sprite
@@ -111,6 +115,7 @@
   parent: BaseItem
   id: CyberImplantStability
   name: stability guarantee
+  suffix: PizReb
   description: Stabilizers in the palms. Reduces weapon spread by 30%.
   components:
   - type: Sprite
@@ -130,6 +135,7 @@
   parent: BaseItem
   id: CyberImplantAnkles
   name: reinforced ankles
+  suffix: PizReb
   description: Reinforced ankles allow a long knock-down dash.
   components:
   - type: Sprite
@@ -151,6 +157,7 @@
   parent: BaseItem
   id: CyberImplantTendons
   name: reinforced tendons
+  suffix: PizReb
   description: Reinforced leg tendons allow a safe forward dash.
   components:
   - type: Sprite
@@ -172,6 +179,7 @@
   parent: BaseItem
   id: CyberImplantMantisBlades
   name: mantis blades
+  suffix: PizReb
   description: Folding blade implants. Toggle them out to fight.
   components:
   - type: Sprite
@@ -193,6 +201,7 @@
   parent: BaseItem
   id: CyberImplantProjectileSystem
   name: projectile launch system
+  suffix: PizReb
   description: A forearm launcher for explosive projectiles.
   components:
   - type: Sprite
@@ -214,6 +223,7 @@
 - type: entity
   id: ActionCyberDashLong
   name: Reinforced ankles
+  suffix: PizReb
   description: Dash forward, knocking down everyone in your path.
   components:
   - type: Action
@@ -234,6 +244,7 @@
 - type: entity
   id: ActionCyberDashShort
   name: Reinforced tendons
+  suffix: PizReb
   description: Safe forward dash.
   components:
   - type: Action
@@ -256,6 +267,7 @@
 - type: entity
   id: ActionCyberMantis
   name: Mantis blades
+  suffix: PizReb
   description: Extend or retract the mantis blades.
   components:
   - type: Action
@@ -274,6 +286,7 @@
 - type: entity
   id: ActionCyberExplosiveShot
   name: Projectile launch system
+  suffix: PizReb
   description: Fire an explosive projectile.
   components:
   - type: Action
@@ -300,6 +313,7 @@
   parent: BaseItem
   id: CyberMantisBlade
   name: mantis blades
+  suffix: PizReb
   description: A pair of folding blades.
   components:
   - type: Sprite
@@ -322,6 +336,7 @@
 - type: entity
   parent: BaseBullet
   id: CyberExplosiveProjectile
+  suffix: PizReb
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -345,6 +360,7 @@
 - type: entity
   id: ActionCyberAnklesJump
   name: Reinforced ankles
+  suffix: PizReb
   description: Leap forward, knocking down everyone nearby.
   components:
   - type: Action
@@ -365,6 +381,7 @@
 - type: entity
   id: ActionCyberTendonsJump
   name: Reinforced tendons
+  suffix: PizReb
   description: Safe forward leap.
   components:
   - type: Action

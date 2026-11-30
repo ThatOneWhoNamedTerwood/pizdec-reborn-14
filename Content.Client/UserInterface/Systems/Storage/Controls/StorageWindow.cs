@@ -622,7 +622,7 @@ public sealed partial class StorageWindow : BaseWindow
                             marked.Add(cell);
                             cell.ModulateSelfOverride = spotFree
                                 ? Color.FromHsv(new Vector4(0.18f, 1 / spot, 0.5f / spot + 0.5f, 1f))
-                                : Color.FromHex("#2222CC");
+                                : Color.FromHex("#9D5E50");
                         }
                     }
                 }

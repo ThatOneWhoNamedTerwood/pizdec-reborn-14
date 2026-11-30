@@ -30,7 +30,7 @@
                         Name="PlayerMpLabel"
                         Align="Center"
                         HorizontalExpand="True"
-                        Modulate="#3483ff"/>
+                        Modulate="#C77C6B"/>
                 </BoxContainer>
             </BoxContainer>
             <!-- Divider -->
@@ -59,7 +59,7 @@
                         Name="EnemyMpLabel"
                         Align="Center"
                         HorizontalExpand="True"
-                        Modulate="#3483ff"/>
+                        Modulate="#C77C6B"/>
                 </BoxContainer>
             </BoxContainer>
         </BoxContainer>

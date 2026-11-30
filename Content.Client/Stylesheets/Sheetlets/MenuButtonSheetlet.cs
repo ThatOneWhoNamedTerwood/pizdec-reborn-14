@@ -22,32 +22,9 @@ public sealed class MenuButtonSheetlet<T> : Sheetlet<T> where T : PalettedStyles
     {
         IButtonConfig cfg = sheet;
 
-        var buttonTex = sheet.GetTextureOr(cfg.BaseButtonPath, NanotrasenStylesheet.TextureRoot);
-        var topButtonBase = new StyleBoxTexture
-        {
-            Texture = buttonTex,
-        };
-        topButtonBase.SetPatchMargin(StyleBox.Margin.All, 10);
-        topButtonBase.SetPadding(StyleBox.Margin.All, 0);
-        topButtonBase.SetContentMarginOverride(StyleBox.Margin.All, 0);
-
-        var topButtonOpenRight = new StyleBoxTexture(topButtonBase)
-        {
-            Texture = new AtlasTexture(buttonTex, UIBox2.FromDimensions(new Vector2(0, 0), new Vector2(14, 24))),
-        };
-        topButtonOpenRight.SetPatchMargin(StyleBox.Margin.Right, 0);
-
-        var topButtonOpenLeft = new StyleBoxTexture(topButtonBase)
-        {
-            Texture = new AtlasTexture(buttonTex, UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(14, 24))),
-        };
-        topButtonOpenLeft.SetPatchMargin(StyleBox.Margin.Left, 0);
-
-        var topButtonSquare = new StyleBoxTexture(topButtonBase)
-        {
-            Texture = new AtlasTexture(buttonTex, UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(3, 24))),
-        };
-        topButtonSquare.SetPatchMargin(StyleBox.Margin.Horizontal, 0);
+        var topButtonSquare = StyleBoxHelpers.RoundedStyleBox(sheet);
+        var topButtonOpenLeft = StyleBoxHelpers.RoundedStyleBox(sheet);
+        var topButtonOpenRight = StyleBoxHelpers.RoundedStyleBox(sheet);
 
         var rules = new List<StyleRule>
         {

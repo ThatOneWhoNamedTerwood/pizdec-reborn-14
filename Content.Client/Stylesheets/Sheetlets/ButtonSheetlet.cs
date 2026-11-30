@@ -132,24 +132,22 @@ public sealed class ButtonSheetlet<T> : Sheetlet<T> where T : PalettedStylesheet
 public static class StyleBoxHelpers
 {
     // TODO: Figure out a nicer way to store/represent these hardcoded margins. This is icky.
-    public static StyleBoxTexture RoundedStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
+    public static StyleBox RoundedStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
     {
-        var roundedBox = new StyleBoxTexture
+        var box = new StyleBoxFlat
         {
-            Texture = sheet.GetTextureOr(sheet.RoundedButtonPath, NanotrasenStylesheet.TextureRoot),
+            BackgroundColor = Color.FromHex("#120D0DFF"),
+            BorderColor = Color.FromHex("#DED0C86E"),
+            BorderThickness = new Thickness(1),
         };
-        roundedBox.SetPatchMargin(StyleBox.Margin.All, 10);
-        roundedBox.SetPadding(StyleBox.Margin.All, 1);
-        roundedBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 2);
-        roundedBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 14);
-        return roundedBox;
+        box.SetContentMarginOverride(StyleBox.Margin.Vertical, 3);
+        box.SetContentMarginOverride(StyleBox.Margin.Horizontal, 12);
+        return box;
     }
 
-    public static StyleBoxTexture TranslucentStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
+    public static StyleBox TranslucentStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
     {
-        var box = RoundedStyleBox(sheet);
-        box.Modulate = Color.FromHex("#000000D9");
-        return box;
+        return RoundedStyleBox(sheet);
     }
 
     public static StyleBoxTexture BaseStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
@@ -165,51 +163,23 @@ public static class StyleBoxHelpers
         return baseBox;
     }
 
-    public static StyleBoxTexture OpenLeftStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
+    public static StyleBox OpenLeftStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
     {
-        var openLeftBox = new StyleBoxTexture(BaseStyleBox(sheet))
-        {
-            Texture = new AtlasTexture(sheet.GetTextureOr(sheet.OpenLeftButtonPath, NanotrasenStylesheet.TextureRoot),
-                UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(14, 24))),
-        };
-        openLeftBox.SetPatchMargin(StyleBox.Margin.Left, 0);
-        openLeftBox.SetContentMarginOverride(StyleBox.Margin.Left, 8);
-        // openLeftBox.SetPadding(StyleBox.Margin.Left, 1);
-        return openLeftBox;
+        return RoundedStyleBox(sheet);
     }
 
-    public static StyleBoxTexture OpenRightStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
+    public static StyleBox OpenRightStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
     {
-        var openRightBox = new StyleBoxTexture(BaseStyleBox(sheet))
-        {
-            Texture = new AtlasTexture(sheet.GetTextureOr(sheet.OpenRightButtonPath, NanotrasenStylesheet.TextureRoot),
-                UIBox2.FromDimensions(new Vector2(0, 0), new Vector2(14, 24))),
-        };
-        openRightBox.SetPatchMargin(StyleBox.Margin.Right, 0);
-        openRightBox.SetContentMarginOverride(StyleBox.Margin.Right, 8);
-        openRightBox.SetPadding(StyleBox.Margin.Right, 1);
-        return openRightBox;
+        return RoundedStyleBox(sheet);
     }
 
-    public static StyleBoxTexture SquareStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
+    public static StyleBox SquareStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
     {
-        var openBothBox = new StyleBoxTexture(BaseStyleBox(sheet))
-        {
-            Texture = new AtlasTexture(sheet.GetTextureOr(sheet.OpenBothButtonPath, NanotrasenStylesheet.TextureRoot),
-                UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(3, 24))),
-        };
-        openBothBox.SetPatchMargin(StyleBox.Margin.Horizontal, 0);
-        openBothBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 8);
-        openBothBox.SetPadding(StyleBox.Margin.Horizontal, 1);
-        return openBothBox;
+        return RoundedStyleBox(sheet);
     }
 
-    public static StyleBoxTexture SmallStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
+    public static StyleBox SmallStyleBox<T>(T sheet) where T : PalettedStylesheet, IButtonConfig
     {
-        var smallBox = new StyleBoxTexture
-        {
-            Texture = sheet.GetTextureOr(sheet.SmallButtonPath, NanotrasenStylesheet.TextureRoot),
-        };
-        return smallBox;
+        return RoundedStyleBox(sheet);
     }
 }

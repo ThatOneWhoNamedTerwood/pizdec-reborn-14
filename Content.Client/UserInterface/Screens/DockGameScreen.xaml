@@ -1,0 +1,34 @@
+<screens:DockGameScreen
+    xmlns="https://spacestation14.io"
+    xmlns:screens="clr-namespace:Content.Client.UserInterface.Screens"
+    xmlns:menuBar="clr-namespace:Content.Client.UserInterface.Systems.MenuBar.Widgets"
+    xmlns:actions="clr-namespace:Content.Client.UserInterface.Systems.Actions.Widgets"
+    xmlns:chat="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets"
+    xmlns:alerts="clr-namespace:Content.Client.UserInterface.Systems.Alerts.Widgets"
+    xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Ghost.Widgets"
+    xmlns:hotbar="clr-namespace:Content.Client.UserInterface.Systems.Hotbar.Widgets"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:inventory="clr-namespace:Content.Client.UserInterface.Systems.Inventory.Widgets"
+    xmlns:boss="clr-namespace:Content.Client.PizReb.Boss"
+    Name="DockHud"
+    VerticalExpand="False"
+    VerticalAlignment="Bottom"
+    HorizontalAlignment="Center">
+    <LayoutContainer Name="ViewportContainer" HorizontalExpand="True" VerticalExpand="True">
+        <controls:MainViewport Name="MainViewport"/>
+    </LayoutContainer>
+    <alerts:AlertsUI Name="Alerts" Access="Protected"/>
+    <BoxContainer Name="VoteMenu" Access="Public" Orientation="Vertical"/>
+    <PanelContainer Name="MenuStrip" Access="Protected">
+        <BoxContainer Orientation="Vertical">
+            <menuBar:GameTopMenuBar Name="TopBar" Access="Public" Visible="False"/>
+            <GridContainer Name="MenuGrid" Access="Public" Columns="5" HSeparationOverride="6" VSeparationOverride="6"/>
+        </BoxContainer>
+    </PanelContainer>
+    <chat:ResizableChatBox Name="Chat" Access="Protected"/>
+    <actions:ActionsBar Name="Actions" Access="Protected" HorizontalAlignment="Center"/>
+    <hotbar:HotbarGui Name="Hotbar" Access="Protected"/>
+    <inventory:InventoryGui Name="Inventory" Access="Protected"/>
+    <widgets:GhostGui Name="Ghost" Access="Protected"/>
+    <boss:BossBarWidget Name="BossBar" Access="Protected"/>
+</screens:DockGameScreen>

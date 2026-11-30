@@ -42,11 +42,11 @@ public sealed partial class ShuttleNavControl : BaseShuttleControl
 
     private static readonly Color[] StormColors =
     {
-        Color.FromHex("#6A1FB0").WithAlpha(0.55f),
-        Color.FromHex("#7C2BD0").WithAlpha(0.6f),
-        Color.FromHex("#8A2BE2").WithAlpha(0.65f),
-        Color.FromHex("#A64BFF").WithAlpha(0.75f),
-        Color.FromHex("#E6CCFF").WithAlpha(0.9f),
+        Color.FromHex("#885246").WithAlpha(0.55f),
+        Color.FromHex("#A26558").WithAlpha(0.6f),
+        Color.FromHex("#AF6C5D").WithAlpha(0.65f),
+        Color.FromHex("#CD8B7C").WithAlpha(0.75f),
+        Color.FromHex("#F0DEDA").WithAlpha(0.9f),
     };
 
     public bool ShowIFF { get; set; } = true;

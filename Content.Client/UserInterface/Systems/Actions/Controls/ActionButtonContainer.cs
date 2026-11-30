@@ -18,6 +18,9 @@ public partial class ActionButtonContainer : GridContainer
     public event Action<GUIBoundKeyEventArgs, ActionButton>? ActionUnpressed;
     public event Action<ActionButton>? ActionFocusExited;
 
+    public int ButtonSize = 64;
+    public bool FixedPages;
+
     public ActionButtonContainer()
     {
         IoCManager.InjectDependencies(this);
@@ -30,7 +33,9 @@ public partial class ActionButtonContainer : GridContainer
 
     public void SetActionData(ActionsSystem system, params EntityUid?[] actionTypes)
     {
-        var uniqueCount = Math.Min(system.GetClientActions().Count(), actionTypes.Length + 1);
+        var uniqueCount = FixedPages
+            ? actionTypes.Length
+            : Math.Min(system.GetClientActions().Count(), actionTypes.Length + 1);
         var keys = ContentKeyFunctions.GetHotbarBoundKeys();
 
         for (var i = 0; i < uniqueCount; i++)
@@ -52,7 +57,11 @@ public partial class ActionButtonContainer : GridContainer
 
         ActionButton MakeButton(int index)
         {
-            var button = new ActionButton(_entity);
+            var button = new ActionButton(_entity, size: ButtonSize)
+            {
+                ShowEmptySlot = FixedPages,
+            };
+            button.UpdateBackground();
 
             if (!keys.TryGetValue(index, out var boundKey))
                 return button;

@@ -1,7 +1,11 @@
-﻿<widgets:AlertsUI xmlns="https://spacestation14.io"
+<widgets:AlertsUI xmlns="https://spacestation14.io"
                   xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Alerts.Widgets"
                   MinSize="64 64">
     <PanelContainer HorizontalAlignment="Right" VerticalAlignment="Top">
-        <BoxContainer Name="AlertContainer" Access="Public" Orientation="Vertical" />
+        <BoxContainer Orientation="Vertical">
+            <BoxContainer Name="AlertContainer" Access="Public" Orientation="Vertical" />
+            <GridContainer Name="AlertGrid" Access="Public" Columns="10" Visible="False"
+                           HSeparationOverride="2" VSeparationOverride="2" />
+        </BoxContainer>
     </PanelContainer>
 </widgets:AlertsUI>

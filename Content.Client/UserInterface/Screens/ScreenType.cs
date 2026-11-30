@@ -9,5 +9,9 @@ public enum ScreenType
     /// <summary>
     ///     The classic SS13 user interface.
     /// </summary>
-    Separated
+    Separated,
+    /// <summary>
+    ///     PizReb layout: menu and chat in one right-hand panel, alerts in a row, actions over the hotbar.
+    /// </summary>
+    Dock
 }

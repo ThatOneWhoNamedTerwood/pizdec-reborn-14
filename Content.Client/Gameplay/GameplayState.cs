@@ -28,6 +28,7 @@ namespace Content.Client.Gameplay
 
         private FpsCounter _fpsCounter = default!;
         private Label _version = default!;
+        private Vector2 _fpsPosition = Vector2.Zero;
 
         public MainViewport Viewport => _uiManager.ActiveScreen!.GetWidget<MainViewport>()!;
 
@@ -54,6 +55,7 @@ namespace Content.Client.Gameplay
             // yeah this can just stay here, whatever
             _fpsCounter = new FpsCounter(_gameTiming);
             UserInterfaceManager.PopupRoot.AddChild(_fpsCounter);
+            PlaceFpsCounter();
             _fpsCounter.Visible = _configurationManager.GetCVar(CCVars.HudFpsCounterVisible);
             _configurationManager.OnValueChanged(CCVars.HudFpsCounterVisible, (show) => { _fpsCounter.Visible = show; });
 
@@ -103,6 +105,34 @@ namespace Content.Client.Gameplay
 
             UnloadMainScreen();
             LoadMainScreen();
+            PlaceFpsCounter();
+        }
+
+        private void PlaceFpsCounter()
+        {
+            if (_fpsCounter == null)
+                return;
+
+            _fpsPosition = _uiManager.ActiveScreen is DockGameScreen dock
+                ? dock.FpsPosition
+                : Vector2.Zero;
+
+            LayoutContainer.SetPosition(_fpsCounter, _fpsPosition);
+        }
+
+        public override void FrameUpdate(FrameEventArgs e)
+        {
+            base.FrameUpdate(e);
+
+            if (_fpsCounter == null || _uiManager.ActiveScreen is not DockGameScreen dock)
+                return;
+
+            var pos = dock.FpsPosition;
+            if (pos == _fpsPosition)
+                return;
+
+            _fpsPosition = pos;
+            LayoutContainer.SetPosition(_fpsCounter, pos);
         }
 
         private void UnloadMainScreen()
@@ -126,6 +156,9 @@ namespace Content.Client.Gameplay
                     break;
                 case ScreenType.Separated:
                     _uiManager.LoadScreen<SeparatedChatGameScreen>();
+                    break;
+                case ScreenType.Dock:
+                    _uiManager.LoadScreen<DockGameScreen>();
                     break;
             }
 

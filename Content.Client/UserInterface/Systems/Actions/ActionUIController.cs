@@ -7,6 +7,7 @@ using Content.Client.Hands;
 using Content.Client.Interaction;
 using Content.Client.Outline;
 using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Actions.Windows;
@@ -55,6 +56,13 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
     private readonly DragDropHelper<ActionButton> _menuDragHelper;
     private readonly TextureRect _dragShadow;
     private ActionsWindow? _window;
+    private BoxContainer? _pageBox;
+    private Button? _pagePrev;
+    private Button? _pageNext;
+    private Label? _pageLabel;
+    private int _page;
+    private int _pageSize;
+    private int _actionSignature;
 
     private ActionsBar? ActionsBar => UIManager.GetActiveUIWidgetOrNull<ActionsBar>();
     private MenuButton? ActionButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.ActionButton;
@@ -277,7 +285,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         QueueWindowUpdate();
 
         if (_actionsSystem != null)
-            _container?.SetActionData(_actionsSystem, _actions.ToArray());
+            UpdateActionContainer();
     }
 
     private void ActionButtonPressed(ButtonEventArgs args)
@@ -456,7 +464,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         }
 
         if (updateSlots)
-            _container?.SetActionData(_actionsSystem, _actions.ToArray());
+            UpdateActionContainer();
     }
 
     private void DragAction()
@@ -479,7 +487,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             SetAction(dragged, swapAction, false);
 
         if (_actionsSystem != null)
-            _container?.SetActionData(_actionsSystem, _actions.ToArray());
+            UpdateActionContainer();
 
         _menuDragHelper.EndDrag();
     }
@@ -650,6 +658,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
     private void UnloadGui()
     {
         _actionsSystem?.UnlinkAllActions();
+        ClearPaging();
 
         if (ActionsBar == null)
         {
@@ -687,6 +696,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         }
 
         RegisterActionContainer(ActionsBar.ActionsContainer);
+        SetupPaging(ActionsBar);
 
         _actionsSystem?.LinkAllActions();
     }
@@ -702,6 +712,126 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         _container = container;
         _container.ActionPressed += OnActionPressed;
         _container.ActionUnpressed += OnActionUnpressed;
+    }
+
+    private void SetupPaging(ActionsBar bar)
+    {
+        if (UIManager.ActiveScreen is not DockGameScreen)
+            return;
+
+        _page = 0;
+        _pageSize = 16;
+
+        if (_container != null)
+            _container.FixedPages = true;
+
+        _pageBox = bar.PageBox;
+        _pagePrev = bar.PagePrev;
+        _pageNext = bar.PageNext;
+        _pageLabel = bar.PageLabel;
+        _pagePrev.OnPressed += OnPageLeft;
+        _pageNext.OnPressed += OnPageRight;
+        _pageBox.Visible = true;
+        UpdatePageLabel();
+    }
+
+    private void ClearPaging()
+    {
+        if (_container != null)
+            _container.FixedPages = false;
+
+        if (_pageBox != null)
+        {
+            if (_pagePrev != null)
+                _pagePrev.OnPressed -= OnPageLeft;
+            if (_pageNext != null)
+                _pageNext.OnPressed -= OnPageRight;
+
+            _pageBox.Visible = false;
+            _pageBox = null;
+            _pagePrev = null;
+            _pageNext = null;
+            _pageLabel = null;
+        }
+
+        _page = 0;
+        _pageSize = 0;
+        _actionSignature = 0;
+    }
+
+    private void OnPageLeft(ButtonEventArgs args)
+    {
+        _page--;
+        UpdateActionContainer();
+    }
+
+    private void OnPageRight(ButtonEventArgs args)
+    {
+        _page++;
+        UpdateActionContainer();
+    }
+
+    private void UpdateActionContainer()
+    {
+        if (_container == null || _actionsSystem == null)
+            return;
+
+        if (_pageSize <= 0)
+        {
+            _container.SetActionData(_actionsSystem, _actions.ToArray());
+            return;
+        }
+
+        var pages = GetPageCount();
+        _page = Math.Clamp(_page, 0, pages - 1);
+
+        var start = _page * _pageSize;
+        var count = Math.Clamp(_actions.Count - start, 0, _pageSize);
+        var slice = new EntityUid?[_pageSize];
+        for (var i = 0; i < count; i++)
+        {
+            slice[i] = _actions[start + i];
+        }
+
+        var signature = GetActionSignature(slice);
+        if (signature != _actionSignature)
+        {
+            _actionSignature = signature;
+            _container.SetActionData(_actionsSystem, slice);
+        }
+
+        UpdatePageLabel(pages);
+    }
+
+    private static int GetActionSignature(EntityUid?[] actions)
+    {
+        var hash = new HashCode();
+        foreach (var action in actions)
+        {
+            hash.Add(action?.GetHashCode() ?? 0);
+        }
+
+        return hash.ToHashCode();
+    }
+
+    private int GetPageCount()
+    {
+        if (_pageSize <= 0)
+            return 1;
+
+        return Math.Max(1, (_actions.Count + _pageSize - 1) / _pageSize);
+    }
+
+    private void UpdatePageLabel(int pages = -1)
+    {
+        if (_pageLabel == null || _pageSize <= 0)
+            return;
+
+        if (pages < 0)
+            pages = GetPageCount();
+
+        _page = Math.Clamp(_page, 0, pages - 1);
+        _pageLabel.Text = $"{_page + 1}/{pages}";
     }
 
     private void ClearActions()
@@ -720,7 +850,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             _actions.Add(assign.ActionId);
         }
 
-        _container?.SetActionData(_actionsSystem, _actions.ToArray());
+        UpdateActionContainer();
     }
 
     public void RemoveActionContainer()
@@ -761,7 +891,7 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             return;
 
         LoadDefaultActions();
-        _container?.SetActionData(_actionsSystem, _actions.ToArray());
+        UpdateActionContainer();
         QueueWindowUpdate();
     }
 

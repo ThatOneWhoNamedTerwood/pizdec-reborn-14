@@ -283,7 +283,7 @@ public sealed partial class ChatUIController : UIController
                  && style is StyleBoxFlat propStyleBoxFlat)
             color = propStyleBoxFlat.BackgroundColor;
         else
-            color = Color.FromHex("#2a2424DD");
+            color = Color.FromHex("#0C0909E6");
 
         panel.PanelOverride = new StyleBoxFlat
         {
@@ -312,6 +312,11 @@ public sealed partial class ChatUIController : UIController
                 chatBox = separatedScreen.ChatBox;
                 chatSizeRaw = _config.GetCVar(CCVars.SeparatedScreenChatSize);
                 SetChatSizing(chatSizeRaw, separatedScreen, setting);
+                break;
+            case DockGameScreen dockScreen:
+                chatBox = dockScreen.ChatBox;
+                chatSizeRaw = _config.GetCVar(CCVars.DockScreenChatSize);
+                SetChatSizing(chatSizeRaw, dockScreen, setting);
                 break;
             default:
                 // this could be better?
@@ -366,6 +371,9 @@ public sealed partial class ChatUIController : UIController
                 break;
             case SeparatedChatGameScreen _:
                 _config.SetCVar(CCVars.SeparatedScreenChatSize, stringSize);
+                break;
+            case DockGameScreen _:
+                _config.SetCVar(CCVars.DockScreenChatSize, stringSize);
                 break;
             default:
                 // do nothing

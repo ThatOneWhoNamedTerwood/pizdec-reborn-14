@@ -1,15 +1,23 @@
 using System;
 using System.Linq;
+using Content.Client.Administration.UI.CustomControls;
+using Content.Client.GameTicking;
+using Content.Client.Lobby;
+using Content.Client.Lobby.UI;
+using Content.Client.Stylesheets;
 using Content.Shared.PizReb.Party;
+using Content.Shared.Roles;
 using Robust.Client.Console;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
+using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -21,12 +29,17 @@ public sealed partial class PizRebPartyUIClientSystem : EntitySystem
     private const string OutlineShaderId = "PizRebPartyOutline";
 
     [Dependency] private IClientConsoleHost _console = default!;
+    [Dependency] private ClientGameTicker _ticker = default!;
     [Dependency] private IEntityNetworkManager _net = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IStateManager _state = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
-    private PizRebPartyWindow? _window;
+    private PizRebPartyPanel? _panel;
+    private BoxContainer? _observeHolder;
+    private UICommandButton? _observeButton;
+    private DefaultWindow? _window;
     private ShaderInstance? _outlineShader;
     private readonly HashSet<EntityUid> _outlined = new();
 
@@ -50,10 +63,76 @@ public sealed partial class PizRebPartyUIClientSystem : EntitySystem
         _outlineShader?.Dispose();
     }
 
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_state.CurrentState is not LobbyState { Lobby: { } lobby })
+            return;
+
+        var panelContainer = lobby.FindControl<PanelContainer>("LeftSideTop");
+
+        if (panelContainer?.GetChild(0) is not BoxContainer box)
+            return;
+
+        var panel = GetPanel();
+
+        if (panel.Parent != box)
+        {
+            panel.Orphan();
+            box.AddChild(panel);
+        }
+
+        if (_observeHolder == null)
+        {
+            _observeHolder = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Vertical,
+                MinWidth = 360,
+                MaxWidth = 400,
+                Margin = new Thickness(2, 0, 2, 2),
+            };
+
+            _observeButton = new UICommandButton
+            {
+                Text = "Наблюдать",
+                Command = "observe",
+                WindowType = typeof(ObserveWarningWindow),
+                HorizontalExpand = true,
+            };
+            _observeHolder.AddChild(_observeButton);
+        }
+
+        _observeButton!.Disabled = !_ticker.IsGameStarted;
+
+        if (_observeHolder.Parent != box)
+            box.AddChild(_observeHolder);
+    }
+
+    private PizRebPartyPanel GetPanel()
+    {
+        return _panel ??= new PizRebPartyPanel(Send, RoleName);
+    }
+
     private void Open()
     {
-        _window ??= new PizRebPartyWindow(Send);
-        _net.SendSystemNetworkMessage(new PizRebPartyStateRequestEvent());
+        if (_state.CurrentState is LobbyState)
+            return;
+
+        var panel = GetPanel();
+
+        if (_window == null)
+        {
+            _window = new DefaultWindow
+            {
+                Title = "Команда",
+                MinWidth = 400,
+                MinHeight = 470,
+            };
+
+            _window.Contents.AddChild(panel);
+        }
+
         _window.OpenCentered();
     }
 
@@ -62,9 +141,17 @@ public sealed partial class PizRebPartyUIClientSystem : EntitySystem
         _net.SendSystemNetworkMessage(ev);
     }
 
+    private string RoleName(string jobId)
+    {
+        if (!_proto.TryIndex<JobPrototype>(jobId, out var job))
+            return jobId;
+
+        return Loc.GetString(job.Name);
+    }
+
     private void OnState(PizRebPartyStateEvent ev, EntitySessionEventArgs args)
     {
-        _window?.UpdateState(ev);
+        GetPanel().UpdateState(ev);
         UpdateOutlines(ev.MemberEntities);
     }
 
@@ -130,12 +217,12 @@ public sealed partial class PizRebPartyUIClientSystem : EntitySystem
 
     private void OnPm(PizRebPmReceivedEvent ev, EntitySessionEventArgs args)
     {
-        _window?.AddPm(ev.From, ev.Text);
+        GetPanel().AddPm(ev.From, ev.Text);
     }
 
     private void OnPartyChat(PizRebPartyChatReceivedEvent ev, EntitySessionEventArgs args)
     {
-        _window?.AddPartyChat(ev.From, ev.Text);
+        GetPanel().AddPartyChat(ev.From, ev.Text);
     }
 
     private void OnFriendRequested(PizRebFriendRequestedEvent ev, EntitySessionEventArgs args)
@@ -203,13 +290,28 @@ public sealed class PizRebRequestPopup : DefaultWindow
     }
 }
 
-public sealed partial class PizRebPartyWindow : DefaultWindow
+public sealed partial class PizRebPartyPanel : BoxContainer
 {
     private static readonly Color UnreadColor = Color.FromHex("#FFD633");
 
+    private static readonly (string Id, string Label)[] Factions =
+    {
+        ("Nanotrasen", "Нанотрейзен"),
+        ("Syndicate", "Синдикат"),
+        ("Gorlex", "Мародёры Горлекса"),
+        ("Pirates", "Пираты"),
+        ("Independent", "Независимые"),
+    };
+
     private readonly Action<EntityEventArgs> _send;
+    private readonly Func<string, string> _roleName;
 
     private readonly Label _status;
+    private readonly Button _leaveButton;
+    private readonly BoxContainer _partySection;
+    private readonly OptionButton _factionOption;
+    private readonly Label _roleLabel;
+    private readonly BoxContainer _roleButtons;
     private readonly BoxContainer _members;
     private readonly BoxContainer _invites;
     private readonly BoxContainer _friends;
@@ -227,89 +329,112 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
     private bool _isHost;
     private string _pmTarget = string.Empty;
 
-    public PizRebPartyWindow(Action<EntityEventArgs> send)
+    public PizRebPartyPanel(Action<EntityEventArgs> send, Func<string, string> roleName)
     {
         _send = send;
-        Title = "Команда";
-        MinWidth = 460;
-        MinHeight = 440;
+        _roleName = roleName;
+        Orientation = LayoutOrientation.Vertical;
+        Margin = new Thickness(2);
+        MinWidth = 360;
+        MaxWidth = 400;
 
-        var root = new BoxContainer
+        _status = new Label { Text = "Нет команды", HorizontalExpand = true, Visible = false };
+        AddChild(_status);
+
+        var buttons = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            Margin = new Thickness(8),
+            Orientation = LayoutOrientation.Horizontal,
+            Margin = new Thickness(0, 2, 0, 2),
         };
 
-        var header = new BoxContainer
+        _leaveButton = new Button { Text = "Покинуть", Visible = false };
+        _leaveButton.OnPressed += _ => _send(new PizRebPartyLeaveEvent());
+        buttons.AddChild(_leaveButton);
+
+        AddChild(buttons);
+
+        _partySection = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            Margin = new Thickness(0, 0, 0, 6),
+            Orientation = LayoutOrientation.Vertical,
+            Visible = false,
         };
+        AddChild(_partySection);
 
-        _status = new Label { Text = "Нет команды", HorizontalExpand = true };
-        header.AddChild(_status);
-
-        var create = new Button { Text = "Создать" };
-        create.OnPressed += _ => _send(new PizRebPartyCreateEvent());
-        header.AddChild(create);
-
-        var leave = new Button { Text = "Покинуть" };
-        leave.OnPressed += _ => _send(new PizRebPartyLeaveEvent());
-        header.AddChild(leave);
-        root.AddChild(header);
-
-        var inviteRow = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            Margin = new Thickness(0, 0, 0, 6),
-        };
-        var inviteName = new LineEdit { PlaceHolder = "Ник игрока", HorizontalExpand = true };
+        var inviteRow = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
+        var inviteName = new LineEdit { PlaceHolder = "Ник игрока", HorizontalExpand = true, MinWidth = 90 };
         inviteRow.AddChild(inviteName);
+
         var invite = new Button { Text = "Пригласить" };
         invite.OnPressed += _ => _send(new PizRebPartyInviteEvent { MemberName = inviteName.Text });
         inviteRow.AddChild(invite);
-        root.AddChild(inviteRow);
+        _partySection.AddChild(inviteRow);
 
-        root.AddChild(new Label { Text = "Участники" });
-        _members = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
-        root.AddChild(_members);
+        var factionRow = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
+        factionRow.AddChild(new Label { Text = "Фракция: " });
+        _factionOption = new OptionButton { HorizontalExpand = true };
+        foreach (var (_, label) in Factions)
+            _factionOption.AddItem(label);
+        _factionOption.OnItemSelected += args => _send(new PizRebPartyFactionEvent { Faction = Factions[args.Id].Id });
+        factionRow.AddChild(_factionOption);
+        _partySection.AddChild(factionRow);
 
-        _invites = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
-        root.AddChild(_invites);
+        _partySection.AddChild(new Control { MinHeight = 4 });
 
-        root.AddChild(new Label { Text = "Друзья" });
-        var friendRow = new BoxContainer
+        _roleLabel = new Label { Text = "" };
+        _partySection.AddChild(_roleLabel);
+
+        _roleButtons = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            Margin = new Thickness(0, 0, 0, 6),
+            Orientation = LayoutOrientation.Horizontal,
+            Margin = new Thickness(0, 0, 0, 2),
         };
-        var friendName = new LineEdit { PlaceHolder = "Ник друга", HorizontalExpand = true };
+        _partySection.AddChild(_roleButtons);
+
+        _partySection.AddChild(new Control { MinHeight = 4 });
+
+        _partySection.AddChild(new Label { Text = "Участники" });
+        _members = new BoxContainer { Orientation = LayoutOrientation.Vertical };
+        _partySection.AddChild(_members);
+
+        _invites = new BoxContainer { Orientation = LayoutOrientation.Vertical };
+        AddChild(_invites);
+
+        var friendSection = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            Visible = false,
+        };
+
+        friendSection.AddChild(new Label { Text = "Друзья" });
+        var friendRow = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
+        var friendName = new LineEdit { PlaceHolder = "Ник друга", HorizontalExpand = true, MinWidth = 90 };
         friendRow.AddChild(friendName);
         var addFriend = new Button { Text = "Заявка" };
         addFriend.OnPressed += _ => _send(new PizRebFriendAddEvent { MemberName = friendName.Text });
         friendRow.AddChild(addFriend);
-        root.AddChild(friendRow);
+        friendSection.AddChild(friendRow);
 
-        _friends = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
-        root.AddChild(_friends);
+        _friends = new BoxContainer { Orientation = LayoutOrientation.Vertical };
+        friendSection.AddChild(_friends);
+        AddChild(friendSection);
 
-        _chatTabs = new TabContainer { VerticalExpand = true };
-        root.AddChild(_chatTabs);
+        _chatTabs = new TabContainer { VerticalExpand = true, MinHeight = 150, Visible = false };
+        AddChild(_chatTabs);
 
-        var partyTab = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        var partyTab = new BoxContainer { Orientation = LayoutOrientation.Vertical };
         _partyLog = new RichTextLabel { VerticalExpand = true };
-        partyTab.AddChild(new ScrollContainer { VerticalExpand = true, Children = { _partyLog } });
+        partyTab.AddChild(new ScrollContainer { VerticalExpand = true, MinHeight = 100, Children = { _partyLog } });
         _partyInput = new LineEdit { PlaceHolder = "Сообщение команде" };
         _partyInput.OnTextEntered += _ => SendPartyChat();
         partyTab.AddChild(_partyInput);
         _chatTabs.AddChild(partyTab);
         _chatTabs.SetTabTitle(0, "Команда");
 
-        var pmTab = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        var pmTab = new BoxContainer { Orientation = LayoutOrientation.Vertical };
         _pmTargetLabel = new Label { Text = "Личные: выбери друга" };
         pmTab.AddChild(_pmTargetLabel);
         _pmLog = new RichTextLabel { VerticalExpand = true };
-        pmTab.AddChild(new ScrollContainer { VerticalExpand = true, Children = { _pmLog } });
+        pmTab.AddChild(new ScrollContainer { VerticalExpand = true, MinHeight = 100, Children = { _pmLog } });
         _pmInput = new LineEdit { PlaceHolder = "Личное сообщение" };
         _pmInput.OnTextEntered += _ => SendPm();
         pmTab.AddChild(_pmInput);
@@ -317,8 +442,6 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
         _chatTabs.SetTabTitle(1, "Личные");
         _chatTabs.SetTabVisible(1, false);
         _chatTabs.OnTabChanged += OnTabChanged;
-
-        Contents.AddChild(root);
     }
 
     private void OnTabChanged(int tab)
@@ -371,17 +494,44 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
         _lastState = ev;
         _isHost = ev.IsHost;
         _status.Text = ev.InParty ? $"Команда: {ev.HostName}" : "Нет команды";
+        _leaveButton.Visible = ev.InParty;
+        _partySection.Visible = ev.InParty;
+        _status.Visible = ev.InParty;
+        _chatTabs.Visible = ev.InParty;
+        _roleLabel.Text = string.IsNullOrEmpty(ev.MyRole) ? string.Empty : $"Роль: {_roleName(ev.MyRole)}";
 
+        _roleButtons.DisposeAllChildren();
         _members.DisposeAllChildren();
         _invites.DisposeAllChildren();
         _friends.DisposeAllChildren();
 
+        _factionOption.Disabled = !ev.IsHost || !ev.InParty;
+
+        for (var i = 0; i < Factions.Length; i++)
+        {
+            if (Factions[i].Id == ev.Faction)
+            {
+                _factionOption.SelectId(i);
+                break;
+            }
+        }
+
+        foreach (var role in ev.AvailableRoles)
+        {
+            var button = new Button { Text = _roleName(role), HorizontalExpand = true };
+            var roleId = role;
+            button.OnPressed += _ => _send(new PizRebPartyRoleEvent { Role = roleId });
+            _roleButtons.AddChild(button);
+        }
+
         foreach (var member in ev.Members)
         {
-            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+            var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
             row.AddChild(NameWithUnread(member, _unreadParty.GetValueOrDefault(member)));
 
-            if (ev.Ready.Contains(member))
+            if (ev.MemberRoles.TryGetValue(member, out var memberRole) && !string.IsNullOrEmpty(memberRole))
+                row.AddChild(new Label { Text = $" ({_roleName(memberRole)})", Modulate = Color.FromHex("#B8B8B8") });
+            else if (ev.Ready.Contains(member))
                 row.AddChild(new Label { Text = " (готов)", Modulate = Color.FromHex("#7CFF7C") });
 
             if (_isHost && member != ev.HostName)
@@ -396,7 +546,7 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
 
         foreach (var host in ev.Invites)
         {
-            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+            var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
             row.AddChild(new Label { Text = $"Приглашение от {host}", HorizontalExpand = true });
 
             var accept = new Button { Text = "Принять" };
@@ -413,7 +563,7 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
 
         foreach (var request in ev.FriendRequests)
         {
-            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+            var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
             row.AddChild(new Label { Text = $"{request} хочет в друзья", HorizontalExpand = true });
 
             var requester = request;
@@ -431,7 +581,7 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
 
         foreach (var friend in ev.Friends)
         {
-            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+            var row = new BoxContainer { Orientation = LayoutOrientation.Horizontal };
             row.AddChild(NameWithUnread(friend, _unreadPm.GetValueOrDefault(friend)));
 
             var write = new Button { Text = "Написать" };
@@ -450,7 +600,7 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
     {
         var box = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
         };
 
@@ -464,7 +614,7 @@ public sealed partial class PizRebPartyWindow : DefaultWindow
 
     public void AddPartyChat(string from, string text)
     {
-        _partyLog.Text += $"[color=#9ecbff]{from}[/color]: {text}\n";
+        _partyLog.Text += $"[color=#E4C0B8]{from}[/color]: {text}\n";
 
         if (_chatTabs.CurrentTab != 0)
             _unreadParty[from] = _unreadParty.GetValueOrDefault(from) + 1;

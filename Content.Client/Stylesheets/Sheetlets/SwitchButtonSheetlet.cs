@@ -1,4 +1,5 @@
 using Content.Client.Stylesheets.SheetletConfigs;
+using Robust.Client.Graphics;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Robust.Client.UserInterface;
@@ -14,12 +15,22 @@ public sealed class SwitchButtonSheetlet<T> : Sheetlet<T> where T : PalettedStyl
     {
         ISwitchButtonConfig switchButtonCfg = sheet;
 
-        var trackFillTex = sheet.GetTextureOr(switchButtonCfg.SwitchButtonTrackFillPath, NanotrasenStylesheet.TextureRoot);
-        var trackOutlineTex = sheet.GetTextureOr(switchButtonCfg.SwitchButtonTrackOutlinePath, NanotrasenStylesheet.TextureRoot);
-        var thumbFillTex = sheet.GetTextureOr(switchButtonCfg.SwitchButtonThumbFillPath, NanotrasenStylesheet.TextureRoot);
-        var thumbOutlineTex = sheet.GetTextureOr(switchButtonCfg.SwitchButtonThumbOutlinePath, NanotrasenStylesheet.TextureRoot);
-        var symbolOffTex = sheet.GetTextureOr(switchButtonCfg.SwitchButtonSymbolOffPath, NanotrasenStylesheet.TextureRoot);
-        var symbolOnTex = sheet.GetTextureOr(switchButtonCfg.SwitchButtonSymbolOnPath, NanotrasenStylesheet.TextureRoot);
+        var trackFill = new StyleBoxFlat { BackgroundColor = Color.FromHex("#2A1E16") };
+        var trackOutline = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#120D0D"),
+            BorderColor = Color.FromHex("#6E4C45"),
+            BorderThickness = new Thickness(1),
+        };
+        var thumbFill = new StyleBoxFlat { BackgroundColor = Color.FromHex("#B23A3A") };
+        var thumbOutline = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#B23A3A"),
+            BorderColor = Color.FromHex("#DED0C8"),
+            BorderThickness = new Thickness(1),
+        };
+        var symbolOff = new StyleBoxFlat { BackgroundColor = Color.FromHex("#6E4C45") };
+        var symbolOn = new StyleBoxFlat { BackgroundColor = Color.FromHex("#DED0C8") };
 
         return
         [
@@ -27,78 +38,72 @@ public sealed class SwitchButtonSheetlet<T> : Sheetlet<T> where T : PalettedStyl
             E<SwitchButton>().Prop(SwitchButton.StylePropertySeparation, 10),
 
             E<SwitchButton>()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassTrackFill))
-                .Prop(TextureRect.StylePropertyTexture, trackFillTex)
-                .Modulate(sheet.SecondaryPalette.BackgroundDark),
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassTrackFill))
+                .Panel(trackFill),
 
             E<SwitchButton>()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassTrackOutline))
-                .Prop(TextureRect.StylePropertyTexture, trackOutlineTex)
-                .Modulate(sheet.SecondaryPalette.Text),
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassTrackOutline))
+                .Panel(trackOutline),
 
             E<SwitchButton>()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassThumbFill))
-                .Prop(TextureRect.StylePropertyTexture, thumbFillTex)
-                .Modulate(sheet.PrimaryPalette.Element)
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassThumbFill))
+                .Panel(thumbFill)
                 .HorizontalAlignment(Control.HAlignment.Left),
 
             E<SwitchButton>()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassThumbOutline))
-                .Prop(TextureRect.StylePropertyTexture, thumbOutlineTex)
-                .Modulate(sheet.PrimaryPalette.Text)
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassThumbOutline))
+                .Panel(thumbOutline)
                 .HorizontalAlignment(Control.HAlignment.Left),
 
             E<SwitchButton>()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassSymbol))
-                .Prop(TextureRect.StylePropertyTexture, symbolOffTex)
-                .Modulate(sheet.SecondaryPalette.Text),
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassSymbol))
+                .Panel(symbolOff),
 
             // Pressed styles
             E<SwitchButton>()
                 .PseudoPressed()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassTrackFill))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassTrackFill))
                 .Modulate(sheet.PositivePalette.Text),
 
             E<SwitchButton>()
                 .PseudoPressed()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassSymbol))
-                .Prop(TextureRect.StylePropertyTexture, symbolOnTex)
-                .Modulate(Color.White), // Same color as text, not yet in any of the palettes
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassSymbol))
+                .Panel(symbolOn),
 
             E<SwitchButton>()
                 .PseudoPressed()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassThumbFill))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassThumbFill))
                 .HorizontalAlignment(Control.HAlignment.Right),
 
             E<SwitchButton>()
                 .PseudoPressed()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassThumbOutline))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassThumbOutline))
                 .HorizontalAlignment(Control.HAlignment.Right),
 
             // Disabled styles
             E<SwitchButton>()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassTrackFill))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassTrackFill))
                 .Modulate(sheet.SecondaryPalette.DisabledElement),
 
             E<SwitchButton>()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassTrackOutline))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassTrackOutline))
                 .Modulate(sheet.SecondaryPalette.DisabledElement),
 
             E<SwitchButton>()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassThumbFill))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassThumbFill))
                 .Modulate(sheet.PrimaryPalette.DisabledElement),
 
             E<SwitchButton>()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassThumbOutline))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassThumbOutline))
                 .Modulate(sheet.PrimaryPalette.TextDark),
 
             E<SwitchButton>()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassSymbol))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassSymbol))
                 .Modulate(sheet.SecondaryPalette.TextDark),
 
             E<SwitchButton>()
@@ -112,13 +117,13 @@ public sealed class SwitchButtonSheetlet<T> : Sheetlet<T> where T : PalettedStyl
             E<SwitchButton>()
                 .PseudoPressed()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassTrackFill))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassTrackFill))
                 .Modulate(sheet.PositivePalette.DisabledElement),
 
             E<SwitchButton>()
                 .PseudoPressed()
                 .PseudoDisabled()
-                .ParentOf(E<TextureRect>().Class(SwitchButton.StyleClassSymbol))
+                .ParentOf(E<PanelContainer>().Class(SwitchButton.StyleClassSymbol))
                 .Modulate(sheet.PositivePalette.Text),
         ];
     }

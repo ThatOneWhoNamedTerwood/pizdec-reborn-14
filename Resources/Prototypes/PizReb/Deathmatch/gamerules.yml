@@ -1,5 +1,6 @@
 - type: entity
   id: PizRebDeathmatch
+  suffix: PizReb
   parent: BaseGameRule
   components:
   - type: PizRebDeathmatchRule
@@ -23,6 +24,7 @@
 
 - type: entity
   id: PizRebDeathmatchTimer
+  suffix: PizReb
   parent: BaseGameRule
   components:
   - type: MaxTimeRestartRule

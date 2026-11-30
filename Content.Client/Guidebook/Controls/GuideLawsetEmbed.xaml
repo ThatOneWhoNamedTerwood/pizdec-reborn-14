@@ -8,7 +8,7 @@
         <BoxContainer Orientation="Vertical" Margin="5 5 5 5" Name="LawsetContainer">
             <PanelContainer Name="NameBackground">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#16168C"/>
+                    <gfx:StyleBoxFlat BackgroundColor="#6B4036"/>
                 </PanelContainer.PanelOverride>
                 <RichTextLabel Name="LawsetName" HorizontalAlignment="Center"/>
             </PanelContainer>

@@ -32,11 +32,11 @@ public sealed partial class DragonSystem : EntitySystem
         switch (state.State)
         {
             case DragonRiftState.Charging:
-                _sprite.LayerSetColor((uid, sprite), 0, Color.FromHex("#569fff"));
+                _sprite.LayerSetColor((uid, sprite), 0, Color.FromHex("#D09284"));
 
                 if (light != null)
                 {
-                    _lights.SetColor(uid, Color.FromHex("#366db5"), light);
+                    _lights.SetColor(uid, Color.FromHex("#926358"), light);
                 }
                 break;
             case DragonRiftState.AlmostFinished:

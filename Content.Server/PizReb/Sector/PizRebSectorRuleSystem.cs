@@ -132,9 +132,9 @@ public sealed partial class PizRebSectorRuleSystem : GameRuleSystem<PizRebSector
 
                 if (party != null && party.Host == session.UserId)
                 {
-                    faction = PreferredFaction(profile) ?? party.Faction;
+                    faction = party.Faction;
                     _party.SetFaction(session.UserId, faction);
-                    job = BaseJob(faction);
+                    job = RoleOrBase(party, session.UserId, faction);
                     _party.MarkHostSpawned(session.UserId);
 
                     foreach (var member in _party.GetReadyMembers(party))
@@ -143,7 +143,7 @@ public sealed partial class PizRebSectorRuleSystem : GameRuleSystem<PizRebSector
                 else if (party != null)
                 {
                     faction = party.Faction;
-                    job = BaseJob(faction);
+                    job = RoleOrBase(party, session.UserId, faction);
                 }
                 else
                 {
@@ -178,14 +178,14 @@ public sealed partial class PizRebSectorRuleSystem : GameRuleSystem<PizRebSector
 
             if (party != null && party.Host == ev.Player.UserId)
             {
-                faction = FactionFromJob(ev.JobId) ?? party.Faction;
+                faction = party.Faction;
                 _party.SetFaction(ev.Player.UserId, faction);
-                job = BaseJob(faction);
+                job = RoleOrBase(party, ev.Player.UserId, faction);
             }
             else if (party != null)
             {
                 faction = party.Faction;
-                job = BaseJob(faction);
+                job = RoleOrBase(party, ev.Player.UserId, faction);
             }
             else
             {
@@ -256,7 +256,8 @@ public sealed partial class PizRebSectorRuleSystem : GameRuleSystem<PizRebSector
             GameTicker.PlayerJoinGame(session, silent: true);
 
             var pendingFaction = party.Faction;
-            SpawnInPod(pod, userId, HumanoidCharacterProfile.Random(), BaseJob(pendingFaction), pendingFaction);
+            var pendingJob = RoleOrBase(party, userId, pendingFaction);
+            SpawnInPod(pod, userId, HumanoidCharacterProfile.Random(), pendingJob, pendingFaction);
 
             _party.Broadcast(party);
             _pendingPartySpawns.RemoveAt(i);
@@ -297,6 +298,13 @@ public sealed partial class PizRebSectorRuleSystem : GameRuleSystem<PizRebSector
 
         var factionComp = EnsureComp<PizRebFactionComponent>(mob);
         factionComp.Faction = faction;
+    }
+
+    private ProtoId<JobPrototype> RoleOrBase(PizRebPartySystem.Party party, NetUserId user, string faction)
+    {
+        var role = _party.AssignDefaultRole(party, user);
+
+        return role.Length > 0 ? new ProtoId<JobPrototype>(role) : BaseJob(faction);
     }
 
     private static string? PreferredFaction(HumanoidCharacterProfile profile)

@@ -172,7 +172,11 @@ namespace Content.Client.Entry
             _euiManager.Initialize();
             _voteManager.Initialize();
             _userInterfaceManager.SetDefaultTheme("SS14DefaultTheme");
-            _userInterfaceManager.SetActiveTheme(_configManager.GetCVar(CVars.InterfaceTheme));
+            var theme = _configManager.GetCVar(CVars.InterfaceTheme);
+            if (string.IsNullOrEmpty(theme))
+                theme = "PizRebTheme";
+
+            _userInterfaceManager.SetActiveTheme(theme);
             _documentParsingManager.Initialize();
             _titleWindowManager.Initialize();
             _feedbackManager.Initialize();

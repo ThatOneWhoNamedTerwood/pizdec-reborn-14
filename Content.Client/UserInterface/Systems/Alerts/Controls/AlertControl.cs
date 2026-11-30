@@ -3,8 +3,10 @@ using Content.Client.Actions.UI;
 using Content.Client.Cooldown;
 using Content.Shared.Alert;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -40,6 +42,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
         private readonly SpriteView _icon;
         private readonly CooldownGraphic _cooldownGraphic;
+        private readonly TextureRect? _frame;
 
         private EntityUid _spriteViewEntity;
 
@@ -48,7 +51,8 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
         /// </summary>
         /// <param name="alert">alert to display</param>
         /// <param name="severity">severity of alert, null if alert doesn't have severity levels</param>
-        public AlertControl(AlertPrototype alert, short? severity)
+        /// <param name="slotBackground">draw the themed slot background behind the icon</param>
+        public AlertControl(AlertPrototype alert, short? severity, bool slotBackground = false)
         {
             // Alerts will handle this.
             MuteSounds = true;
@@ -60,6 +64,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
             HorizontalAlignment = HAlignment.Left;
             _severity = severity;
+
             _icon = new SpriteView
             {
                 Scale = new Vector2(2, 2),
@@ -70,12 +75,47 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
 
             SetupIcon();
 
+            if (slotBackground)
+            {
+                _icon.Scale = new Vector2(1.875f, 1.875f);
+                _icon.MaxSize = new Vector2(60, 60);
+
+                _frame = new TextureRect
+                {
+                    TextureScale = new Vector2(2.125f, 2.125f),
+                    Stretch = TextureRect.StretchMode.KeepCentered,
+                    HorizontalAlignment = HAlignment.Left,
+                    VerticalAlignment = VAlignment.Top,
+                    MouseFilter = MouseFilterMode.Ignore,
+                };
+
+                _icon.Margin = new Thickness(4, 4, 4, 4);
+                Children.Add(_frame);
+            }
+
             Children.Add(_icon);
+
             _cooldownGraphic = new CooldownGraphic
             {
-                MaxSize = new Vector2(64, 64)
+                MaxSize = new Vector2(60, 60),
+                Margin = new Thickness(4, 4, 4, 4),
             };
             Children.Add(_cooldownGraphic);
+        }
+
+        protected override void OnThemeUpdated()
+        {
+            base.OnThemeUpdated();
+
+            ApplyFrame();
+        }
+
+        private void ApplyFrame()
+        {
+            if (_frame == null)
+                return;
+
+            _frame.Texture = Theme.ResolveTexture("SlotBackground");
         }
 
         private Control SupplyTooltip(Control? sender)
@@ -136,6 +176,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
         {
             base.EnteredTree();
             SetupIcon();
+            ApplyFrame();
         }
 
         protected override void ExitedTree()

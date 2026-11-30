@@ -11,7 +11,7 @@ public sealed class MonotoneCheckBox : CheckBox
 
     public MonotoneCheckBox()
     {
-        TextureRect.AddStyleClass(StyleClassMonotoneCheckBox);
+        Mark.AddStyleClass(StyleClassMonotoneCheckBox);
     }
 
     protected override void DrawModeChanged()

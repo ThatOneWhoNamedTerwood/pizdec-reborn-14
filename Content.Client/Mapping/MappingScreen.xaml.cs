@@ -44,7 +44,7 @@ public sealed partial class MappingScreen : InGameScreen
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
-        AutoscaleMaxResolution = new Vector2i(1080, 770);
+        AutoscaleMaxResolution = new Vector2i(1080, 720);
 
         SetAnchorPreset(ScreenContainer, LayoutPreset.Wide);
         SetAnchorPreset(ViewportContainer, LayoutPreset.Wide);

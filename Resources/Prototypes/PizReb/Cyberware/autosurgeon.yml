@@ -34,6 +34,7 @@
   parent: BaseObjective
   id: CyberpsychoKillAllObjective
   name: rvi i terzai
+  suffix: PizReb
   components:
   - type: Objective
     issuer: TheSyndicate

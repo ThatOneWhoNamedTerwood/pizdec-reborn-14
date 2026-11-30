@@ -17,7 +17,7 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
     {
         RobustXamlLoader.Load(this);
 
-        AutoscaleMaxResolution = new Vector2i(1080, 770);
+        AutoscaleMaxResolution = new Vector2i(1080, 720);
 
         SetAnchorPreset(ScreenContainer, LayoutPreset.Wide);
         SetAnchorPreset(ViewportContainer, LayoutPreset.Wide);

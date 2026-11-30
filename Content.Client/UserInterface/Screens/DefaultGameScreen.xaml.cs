@@ -12,7 +12,7 @@ public sealed partial class DefaultGameScreen : InGameScreen
     {
         RobustXamlLoader.Load(this);
 
-        AutoscaleMaxResolution = new Vector2i(1080, 770);
+        AutoscaleMaxResolution = new Vector2i(1080, 720);
 
         SetAnchorPreset(MainViewport, LayoutPreset.Wide);
         SetAnchorPreset(ViewportContainer, LayoutPreset.Wide);

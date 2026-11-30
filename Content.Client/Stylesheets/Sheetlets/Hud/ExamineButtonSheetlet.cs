@@ -14,7 +14,7 @@ public sealed class ExamineButtonSheetlet : Sheetlet<PalettedStylesheet>
     private static readonly Color ExamineButtonColorContext = Color.Transparent;
     private static readonly Color ExamineButtonColorContextHover = Color.DarkSlateGray;
     private static readonly Color ExamineButtonColorContextPressed = Color.LightSlateGray;
-    private static readonly Color ExamineButtonColorContextDisabled = Color.FromHex("#5A5A5A");
+    private static readonly Color ExamineButtonColorContextDisabled = Color.FromHex("#6E4C45");
 
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {

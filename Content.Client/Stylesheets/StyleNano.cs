@@ -66,10 +66,10 @@ namespace Content.Client.Stylesheets
         public static readonly Color PanelDark = Color.FromHex("#221d1d");
 
         public static readonly Color NanoGold = Color.FromHex("#A88B5E");
-        public static readonly Color GoodGreenFore = Color.FromHex("#31843E");
+        public static readonly Color GoodGreenFore = Color.FromHex("#7FA878");
         public static readonly Color ConcerningOrangeFore = Color.FromHex("#A5762F");
         public static readonly Color DangerousRedFore = Color.FromHex("#e8c04a");
-        public static readonly Color DisabledFore = Color.FromHex("#5A5A5A");
+        public static readonly Color DisabledFore = Color.FromHex("#6E4C45");
 
         public static readonly Color ButtonColorDefault = Color.FromHex("#792a2c");
         public static readonly Color ButtonColorDefaultRed = Color.FromHex("#a07d12");
@@ -83,14 +83,14 @@ namespace Content.Client.Stylesheets
         public static readonly Color ButtonColorCautionPressed = Color.FromHex("#3e6c45");
         public static readonly Color ButtonColorCautionDisabled = Color.FromHex("#5d4a12");
 
-        public static readonly Color ButtonColorGoodDefault = Color.FromHex("#3E6C45");
-        public static readonly Color ButtonColorGoodHovered = Color.FromHex("#31843E");
-        public static readonly Color ButtonColorGoodDisabled = Color.FromHex("#164420");
+        public static readonly Color ButtonColorGoodDefault = Color.FromHex("#7FA878");
+        public static readonly Color ButtonColorGoodHovered = Color.FromHex("#7FA878");
+        public static readonly Color ButtonColorGoodDisabled = Color.FromHex("#4A6B48");
 
         //NavMap
         public static readonly Color PointRed = Color.FromHex("#e8c04a");
         public static readonly Color PointGreen = Color.FromHex("#38b026");
-        public static readonly Color PointMagenta = Color.FromHex("#FF00FF");
+        public static readonly Color PointMagenta = Color.FromHex("#B23A3A");
 
         // Context menu button colors
         public static readonly Color ButtonColorContext = Color.FromHex("#1119");
@@ -102,7 +102,7 @@ namespace Content.Client.Stylesheets
         public static readonly Color ExamineButtonColorContext = Color.Transparent;
         public static readonly Color ExamineButtonColorContextHover = Color.DarkSlateGray;
         public static readonly Color ExamineButtonColorContextPressed = Color.LightSlateGray;
-        public static readonly Color ExamineButtonColorContextDisabled = Color.FromHex("#5A5A5A");
+        public static readonly Color ExamineButtonColorContextDisabled = Color.FromHex("#6E4C45");
 
         // Fancy Tree elements
         public static readonly Color FancyTreeEvenRowColor = Color.FromHex("#2a2424");
@@ -418,7 +418,7 @@ namespace Content.Client.Stylesheets
             var sliderFillBox = new StyleBoxTexture
             {
                 Texture = sliderFillTex,
-                Modulate = Color.FromHex("#3E6C45")
+                Modulate = Color.FromHex("#7FA878")
             };
 
             var sliderBackBox = new StyleBoxTexture
@@ -430,7 +430,7 @@ namespace Content.Client.Stylesheets
             var sliderForeBox = new StyleBoxTexture
             {
                 Texture = sliderOutlineTex,
-                Modulate = Color.FromHex("#494949")
+                Modulate = Color.FromHex("#4A3A36")
             };
 
             var sliderGrabBox = new StyleBoxTexture
@@ -1085,7 +1085,7 @@ namespace Content.Client.Stylesheets
                 new StyleRule(new SelectorElement(typeof(TextureRect), new[] {OptionButton.StyleClassOptionTriangle}, null, null), new[]
                 {
                     new StyleProperty(TextureRect.StylePropertyTexture, textureInvertedTriangle),
-                    //new StyleProperty(Control.StylePropertyModulateSelf, Color.FromHex("#FFFFFF")),
+                    //new StyleProperty(Control.StylePropertyModulateSelf, Color.FromHex("#EDE2DC")),
                 }),
 
                 new StyleRule(new SelectorElement(typeof(Label), new[] { OptionButton.StyleClassOptionButton }, null, null), new[]
@@ -1144,10 +1144,10 @@ namespace Content.Client.Stylesheets
                 // Window Footer
                 Element<TextureRect>().Class("NTLogoDark")
                     .Prop(TextureRect.StylePropertyTexture, resCache.GetTexture("/Textures/Interface/Nano/ntlogo.svg.png"))
-                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#757575")),
+                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#8F7A74")),
 
                 Element<Label>().Class("WindowFooterText")
-                    .Prop(Label.StylePropertyFontColor, Color.FromHex("#757575")),
+                    .Prop(Label.StylePropertyFontColor, Color.FromHex("#8F7A74")),
 
                 // X Texture button ---
                 Element<TextureButton>().Class("CrossButtonRed")
@@ -1174,7 +1174,7 @@ namespace Content.Client.Stylesheets
                 Element<PanelContainer>().Class("PaperDefaultBorder")
                     .Prop(PanelContainer.StylePropertyPanel, paperBackground),
                 Element<RichTextLabel>().Class("PaperWrittenText")
-                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#111111")),
+                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#0C0909")),
 
                 Element<RichTextLabel>().Class("LabelSubText")
                     .Prop(Label.StylePropertyFontColor, Color.DarkGray),
@@ -1269,7 +1269,7 @@ namespace Content.Client.Stylesheets
 
                 Element<PanelContainer>().Class("PdaBackgroundRect")
                     .Prop(PanelContainer.StylePropertyPanel, BaseAngleRect)
-                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#717059")),
+                    .Prop(Control.StylePropertyModulateSelf, Color.FromHex("#8A7A65")),
 
                 Element<PanelContainer>().Class("PdaBorderRect")
                     .Prop(PanelContainer.StylePropertyPanel, AngleBorderRect),
@@ -1305,7 +1305,7 @@ namespace Content.Client.Stylesheets
 
                 //PDA - Text
                 Element<Label>().Class("PdaContentFooterText")
-                    .Prop(Label.StylePropertyFontColor, Color.FromHex("#757575")),
+                    .Prop(Label.StylePropertyFontColor, Color.FromHex("#8F7A74")),
 
                 Element<Label>().Class("PdaWindowFooterText")
                     .Prop(Label.StylePropertyFontColor, Color.FromHex("#333d3b")),

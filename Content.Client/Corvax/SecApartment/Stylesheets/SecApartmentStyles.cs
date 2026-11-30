@@ -86,14 +86,14 @@ public sealed class SecApartmentStyles
 
     public Font GetBoldFont(int size = 12) => _resCache.GetFont(new[]
     {
-        "/Fonts/NotoSans/NotoSans-Bold.ttf",
+        "/Fonts/PizPixel/PizPixel-Bold.ttf",
         "/Fonts/NotoSans/NotoSansSymbols-Regular.ttf",
         "/Fonts/NotoSans/NotoSansSymbols2-Regular.ttf"
     }, size);
 
     public Font GetRegularFont(int size = 12) => _resCache.GetFont(new[]
     {
-        "/Fonts/NotoSans/NotoSans-Regular.ttf",
+        "/Fonts/PizPixel/PizPixel-Regular.ttf",
         "/Fonts/NotoSans/NotoSansSymbols-Regular.ttf",
         "/Fonts/NotoSans/NotoSansSymbols2-Regular.ttf"
     }, size);

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.Actions;
 using Content.Client.Actions.UI;
 using Content.Client.Cooldown;
+using Content.Client.Stylesheets;
 using Content.Shared.Actions.Components;
 using Content.Shared.Examine;
 using Robust.Client.GameObjects;
@@ -55,12 +56,13 @@ public sealed class ActionButton : Control, IEntityControl
 
     public Entity<ActionComponent>? Action { get; private set; }
     public bool Locked { get; set; }
+    public bool ShowEmptySlot { get; set; }
 
     public event Action<GUIBoundKeyEventArgs, ActionButton>? ActionPressed;
     public event Action<GUIBoundKeyEventArgs, ActionButton>? ActionUnpressed;
     public event Action<ActionButton>? ActionFocusExited;
 
-    public ActionButton(IEntityManager entities, ActionUIController? controller = null)
+    public ActionButton(IEntityManager entities, ActionUIController? controller = null, int size = 64)
     {
         // TODO why is this constructor so slooooow. The rest of the code is fine
 
@@ -68,16 +70,19 @@ public sealed class ActionButton : Control, IEntityControl
         _player = IoCManager.Resolve<IPlayerManager>();
         _controller = controller;
 
+        var half = size / 2;
+        var iconScale = new Vector2(size / 32f, size / 32f);
+
         MouseFilter = MouseFilterMode.Pass;
         Button = new TextureRect
         {
             Name = "Button",
-            TextureScale = new Vector2(2, 2)
+            TextureScale = iconScale
         };
         HighlightRect = new PanelContainer
         {
             StyleClasses = { StyleClassActionHighlightRect },
-            MinSize = new Vector2(32, 32),
+            MinSize = new Vector2(half, half),
             Visible = false
         };
         _bigActionIcon = new SpriteView
@@ -85,8 +90,8 @@ public sealed class ActionButton : Control, IEntityControl
             Name = "Big Action Icon",
             HorizontalExpand = true,
             VerticalExpand = true,
-            Scale = new Vector2(2, 2),
-            SetSize = new Vector2(64, 64),
+            Scale = iconScale,
+            SetSize = new Vector2(size, size),
             Visible = false,
             OverrideDirection = Direction.South,
         };
@@ -105,13 +110,19 @@ public sealed class ActionButton : Control, IEntityControl
             VerticalAlignment = VAlignment.Top,
             Margin = new Thickness(5, 0, 0, 0)
         };
+
+        if (size < 64)
+        {
+            Label.AddStyleClass(StyleClass.FontSmall);
+            Label.Margin = new Thickness(3, 0, 0, 0);
+        }
         _bigItemSpriteView = new SpriteView
         {
             Name = "Big Sprite",
             HorizontalExpand = true,
             VerticalExpand = true,
-            Scale = new Vector2(2, 2),
-            SetSize = new Vector2(64, 64),
+            Scale = iconScale,
+            SetSize = new Vector2(size, size),
             Visible = false,
             OverrideDirection = Direction.South,
         };
@@ -129,11 +140,11 @@ public sealed class ActionButton : Control, IEntityControl
             Orientation = LayoutOrientation.Horizontal,
             HorizontalExpand = true,
             VerticalExpand = true,
-            MinSize = new Vector2(64, 64)
+            MinSize = new Vector2(size, size)
         };
         paddingBoxItemIcon.AddChild(new Control()
         {
-            MinSize = new Vector2(32, 32),
+            MinSize = new Vector2(half, half),
         });
         paddingBoxItemIcon.AddChild(new Control
         {
@@ -289,6 +300,7 @@ public sealed class ActionButton : Control, IEntityControl
     {
         _controller ??= UserInterfaceManager.GetUIController<ActionUIController>();
         if (Action != null
+            || ShowEmptySlot
             || _controller.IsDragging && (Parent == null || GetPositionInParent() == Parent?.ChildCount - 1))
         {
             Button.Texture = _slotBackground;
@@ -420,3 +432,4 @@ public sealed class ActionButton : Control, IEntityControl
 
     EntityUid? IEntityControl.UiEntity => Action;
 }
+
