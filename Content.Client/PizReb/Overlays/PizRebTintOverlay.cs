@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.PizReb.Overlays;
 
 /// <summary>
-/// Fullscreen post-process atmosphere: grade, split-tone, lifted shadows, bloom and vignette.
+/// Fullscreen post-process atmosphere: multiplicative tint, split-tone and vignette.
 /// Presets: 0 = deep space, 1 = night shift, 2 = ash.
 /// </summary>
 public sealed partial class PizRebTintOverlay : Overlay
@@ -16,37 +16,30 @@ public sealed partial class PizRebTintOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> Shader = "PizRebTint";
 
     private readonly record struct Preset(
-        float Exposure,
-        float Contrast,
+        Vector3 TintColor,
+        float TintStrength,
+        float Darkness,
         float Saturation,
-        float Gamma,
         float Vignette,
-        float Bloom,
-        float BloomThreshold,
         Vector3 ShadowTint,
         float ShadowAmount,
         Vector3 HighTint,
-        float HighAmount,
-        Vector3 Lift,
-        float LiftAmount);
+        float HighAmount);
 
     private static readonly Preset[] Presets =
     [
         // Deep space
-        new(0.92f, 1.10f, 0.50f, 1.08f, 0.48f, 0.50f, 0.64f,
-            new Vector3(0.012f, 0.026f, 0.055f), 0.85f,
-            new Vector3(0.16f, 0.23f, 0.34f), 0.32f,
-            new Vector3(0.022f, 0.03f, 0.048f), 1f),
+        new(new Vector3(0.43f, 0.53f, 0.66f), 0.35f, 0.22f, 0.55f, 0.45f,
+            new Vector3(0.20f, 0.30f, 0.50f), 0.30f,
+            new Vector3(0.30f, 0.40f, 0.55f), 0.25f),
         // Night shift
-        new(0.90f, 1.14f, 0.55f, 1.02f, 0.36f, 0.58f, 0.62f,
-            new Vector3(0.02f, 0.04f, 0.085f), 0.8f,
-            new Vector3(0.40f, 0.19f, 0.04f), 0.45f,
-            new Vector3(0.016f, 0.022f, 0.034f), 1f),
+        new(new Vector3(0.50f, 0.55f, 0.65f), 0.30f, 0.22f, 0.60f, 0.35f,
+            new Vector3(0.20f, 0.30f, 0.60f), 0.35f,
+            new Vector3(0.75f, 0.40f, 0.15f), 0.35f),
         // Ash
-        new(0.85f, 1.12f, 0.34f, 1.05f, 0.44f, 0.32f, 0.66f,
-            new Vector3(0.03f, 0.026f, 0.022f), 0.85f,
-            new Vector3(0.28f, 0.25f, 0.22f), 0.32f,
-            new Vector3(0.024f, 0.022f, 0.02f), 1f),
+        new(new Vector3(0.62f, 0.57f, 0.53f), 0.30f, 0.24f, 0.30f, 0.40f,
+            new Vector3(0.25f, 0.22f, 0.20f), 0.30f,
+            new Vector3(0.45f, 0.40f, 0.34f), 0.30f),
     ];
 
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -73,19 +66,15 @@ public sealed partial class PizRebTintOverlay : Overlay
         var p = Presets[index];
 
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _shader.SetParameter("exposure", p.Exposure);
-        _shader.SetParameter("contrast", p.Contrast);
+        _shader.SetParameter("tintColor", p.TintColor);
+        _shader.SetParameter("tintStrength", p.TintStrength);
+        _shader.SetParameter("darkness", p.Darkness);
         _shader.SetParameter("saturation", p.Saturation);
-        _shader.SetParameter("gamma", p.Gamma);
         _shader.SetParameter("vignette", p.Vignette);
-        _shader.SetParameter("bloom", p.Bloom);
-        _shader.SetParameter("bloomThreshold", p.BloomThreshold);
         _shader.SetParameter("shadowTint", p.ShadowTint);
         _shader.SetParameter("shadowAmount", p.ShadowAmount);
         _shader.SetParameter("highTint", p.HighTint);
         _shader.SetParameter("highAmount", p.HighAmount);
-        _shader.SetParameter("lift", p.Lift);
-        _shader.SetParameter("liftAmount", p.LiftAmount);
 
         var handle = args.WorldHandle;
         handle.UseShader(_shader);
