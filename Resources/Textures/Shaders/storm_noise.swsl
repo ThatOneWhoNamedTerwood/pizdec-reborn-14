@@ -1,10 +1,13 @@
-uniform highp float ScrollSpeed;
-uniform highp float Strength;
+uniform highp float intensity;
 
 void fragment() {
-    highp vec2 p = UV * 5.0 + vec2(TIME * ScrollSpeed, TIME * ScrollSpeed * 0.35);
-    highp float n = zFBM(p);
-    COLOR = zTexture(UV);
-    COLOR.rgb *= mix(1.0, 0.55 + n * 0.9, Strength);
-    COLOR.a *= mix(1.0, 0.35 + n * 0.9, Strength);
+    highp vec4 c = zTexture(UV);
+
+    highp vec2 p = UV * 48.0 + vec2(TIME * 0.35, TIME * 0.22);
+    highp float n1 = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    highp float n2 = fract(sin(dot(p * 1.7, vec2(39.346, 11.135))) * 24634.6345);
+    highp float noise = n1 * n2;
+
+    highp float alpha = c.a * mix(1.0, 0.35 + 0.65 * noise, clamp(intensity, 0.0, 1.0));
+    COLOR = vec4(c.rgb, alpha);
 }

@@ -2,3 +2,10 @@
   id: PizRebTint
   kind: source
   path: "/Textures/Shaders/pizreb_tint.swsl"
+
+- type: shader
+  id: PizRebStormNoise
+  kind: source
+  path: "/Textures/Shaders/storm_noise.swsl"
+  params:
+    intensity: 0.65
