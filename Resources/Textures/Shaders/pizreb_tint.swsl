@@ -1,43 +1,77 @@
 uniform sampler2D SCREEN_TEXTURE;
 
-uniform highp vec3 tintColor;
-uniform highp float tintStrength;
-uniform highp float darkness;
+uniform highp float exposure;
+uniform highp float contrast;
 uniform highp float saturation;
+uniform highp float gamma;
 uniform highp float vignette;
+uniform highp float bloom;
+uniform highp float bloomThreshold;
+uniform highp float grain;
 
 uniform highp vec3 shadowTint;
 uniform highp float shadowAmount;
 uniform highp vec3 highTint;
 uniform highp float highAmount;
+uniform highp vec3 lift;
+uniform highp float liftAmount;
 
 highp float luma(highp vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+highp vec3 toSrgb(highp vec3 c) {
+    return pow(max(c, vec3(0.0)), vec3(0.45454545));
+}
+
+highp vec3 toLinear(highp vec3 c) {
+    return pow(max(c, vec3(0.0)), vec3(2.2));
+}
+
+highp vec3 brightPass(highp vec3 c) {
+    return max(c - vec3(bloomThreshold), vec3(0.0));
+}
+
 void fragment() {
-    highp vec4 col = zTextureSpec(SCREEN_TEXTURE, UV);
-    highp vec3 rgb = col.rgb;
+    highp vec4 raw = zTextureSpec(SCREEN_TEXTURE, UV);
 
-    highp float l = luma(rgb);
-    highp vec3 graded = mix(vec3(l), rgb, saturation);
+    // The engine screen texture is linear; the reference grade was authored in sRGB.
+    highp vec3 x = toSrgb(raw.rgb) * exposure;
+    x = mix(vec3(luma(x)), x, saturation);
 
-    // Multiplicative tint keeps the image's detail instead of washing blacks.
-    highp vec3 tinted = graded * tintColor * 2.0;
-    highp vec3 final = mix(rgb, tinted, tintStrength);
+    if (bloom > 0.0) {
+        highp vec2 p = SCREEN_PIXEL_SIZE * 5.0;
+        highp vec3 b = brightPass(x);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV + vec2(p.x, 0.0)).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV - vec2(p.x, 0.0)).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV + vec2(0.0, p.y)).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV - vec2(0.0, p.y)).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV + p).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV - p).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV + vec2(p.x, -p.y)).rgb) * exposure);
+        b += brightPass(toSrgb(zTextureSpec(SCREEN_TEXTURE, UV + vec2(-p.x, p.y)).rgb) * exposure);
+        x += (b / 9.0) * bloom;
+    }
 
-    // Gentle split-toning: cool the shadows, warm the highlights.
-    final += shadowTint * pow(1.0 - l, 2.0) * shadowAmount * 0.15;
-    final += highTint * pow(l, 2.0) * highAmount * 0.15;
+    x = clamp((x - 0.5) * contrast + 0.5, 0.0, 1.0);
+    x = pow(x, vec3(gamma));
 
-    final *= (1.0 - darkness);
+    highp float l = luma(x);
+    x += shadowTint * pow(1.0 - l, 2.0) * shadowAmount;
+    x += highTint * pow(l, 2.0) * highAmount;
+    x += lift * liftAmount;
+
+    if (grain > 0.0) {
+        highp float n = fract(sin(dot(UV * vec2(1920.0, 1080.0) + TIME * 60.0, vec2(12.9898, 78.233))) * 43758.5453);
+        x += (n - 0.5) * grain;
+    }
 
     if (vignette > 0.0) {
         highp vec2 centered = UV - vec2(0.5);
         highp float d = length(centered * vec2(1.0, 1.2));
         highp float v = smoothstep(0.35, 0.85, d);
-        final *= mix(1.0, 1.0 - vignette, v);
+        x *= mix(1.0, 1.0 - vignette, v);
     }
 
-    COLOR = vec4(clamp(final, 0.0, 1.0), col.a);
+    COLOR = vec4(clamp(toLinear(clamp(x, 0.0, 1.0)), 0.0, 1.0), raw.a);
 }
