@@ -14,20 +14,20 @@ public sealed partial class PizRebCVars : CVars
         CVarDef.Create("pizreb.tint", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AshExposure =
-        CVarDef.Create("pizreb.ash_exposure", 0.97f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("pizreb.ash_exposure", 0.65f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AshContrast =
         CVarDef.Create("pizreb.ash_contrast", 1.06f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AshSaturation =
-        CVarDef.Create("pizreb.ash_saturation", 0.52f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("pizreb.ash_saturation", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AshLift =
-        CVarDef.Create("pizreb.ash_lift", 0.04f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("pizreb.ash_lift", 0.03f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AshVignette =
         CVarDef.Create("pizreb.ash_vignette", 0.38f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AshBloom =
-        CVarDef.Create("pizreb.ash_bloom", 0.32f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("pizreb.ash_bloom", 1.25f, CVar.CLIENTONLY | CVar.ARCHIVE);
 }
