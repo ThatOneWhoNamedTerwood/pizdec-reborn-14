@@ -44,9 +44,9 @@ public sealed partial class PizRebTintOverlay : Overlay
         _shader.SetParameter("bloomThreshold", 0.66f);
         _shader.SetParameter("grain", 0.005f);
         _shader.SetParameter("shadowTint", new Vector3(0.03f, 0.026f, 0.022f));
-        _shader.SetParameter("shadowAmount", 0.85f);
+        _shader.SetParameter("shadowAmount", 0.55f);
         _shader.SetParameter("highTint", new Vector3(0.28f, 0.25f, 0.22f));
-        _shader.SetParameter("highAmount", 0.32f);
+        _shader.SetParameter("highAmount", 0.20f);
         var lift = _cfg.GetCVar(PizRebCVars.AshLift);
         _shader.SetParameter("lift", new Vector3(lift, lift * 0.92f, lift * 0.84f));
         _shader.SetParameter("liftAmount", 1f);
