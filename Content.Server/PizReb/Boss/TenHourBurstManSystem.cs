@@ -275,7 +275,8 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         comp.ShotsLeft = 0;
         comp.DashHit = false;
         comp.AbilityHit = false;
-        SleepNpc(uid);
+        if (ability is not (HbmAbility.StrongLeft or HbmAbility.Holoparasite))
+            SleepNpc(uid);
         switch (ability)
         {
             case HbmAbility.Darkheart:
@@ -392,13 +393,17 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             case HbmAbility.Vampirism:
                 if (comp.VampirismStep == 0)
                 {
-                    if (comp.VampirismMarkerEntity is { } marker && !Deleted(marker))
-                        _transform.SetCoordinates(marker, Transform(target).Coordinates);
+                    // Freeze the marker during the last 0.1 s so the target can react.
+                    if (comp.StepTime - now > TimeSpan.FromSeconds(0.1))
+                    {
+                        comp.LockedPoint = _transform.GetWorldPosition(target);
+                        if (comp.VampirismMarkerEntity is { } marker && !Deleted(marker))
+                            _transform.SetCoordinates(marker, Transform(target).Coordinates);
+                    }
 
                     if (now < comp.StepTime)
                         break;
 
-                    comp.LockedPoint = _transform.GetWorldPosition(target);
                     ClearVampirismMarker(comp);
                     comp.VampirismStep = 1;
                     comp.DashHit = false;
@@ -664,6 +669,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
     private void BeginVampirismAttempt(EntityUid uid, TenHourBurstManComponent comp, EntityUid target, TimeSpan now)
     {
         comp.VampirismStep = 0;
+        comp.LockedPoint = _transform.GetWorldPosition(target);
         comp.StepTime = now + (bossPhase(comp) ? comp.VampirismWindupPhase2 : comp.VampirismWindup);
         ClearVampirismMarker(comp);
         comp.VampirismMarkerEntity = Spawn(comp.VampirismMarker, Transform(target).Coordinates);

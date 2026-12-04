@@ -17,7 +17,7 @@
   - threshold: 0.5
     music: /Audio/PizReb/Boss/10hbm/theme2.ogg
     spriteState: 10hbm
-    speedMultiplier: 1.2
+    speedMultiplier: 1.1
     damageTakenMultiplier: 2
     transitionDuration: 6
     transitionSpriteState: 10hbm_drink
@@ -256,8 +256,8 @@
     animation: BossWeaponArcNone
     wideAnimation: BossWeaponArcNone
   - type: MovementSpeedModifier
-    baseWalkSpeed: 3.4
-    baseSprintSpeed: 4.2
+    baseWalkSpeed: 4.0
+    baseSprintSpeed: 5.0
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
@@ -302,7 +302,7 @@
     vampirismDashes: 1
     vampirismDashesPhase2: 3
     vampirismWindup: 1.0
-    vampirismWindupPhase2: 0.6
+    vampirismWindupPhase2: 0.4
     vampirismMarker: BossVampirismMarker
     vampirismGap: 1
     vampirismMissTime: 2.5
@@ -317,7 +317,7 @@
     shotgunPellets: 6
     shotgunSpread: 7
     shotgunSlow: 0.5
-    shotgunProjectileSpeed: 18
+    shotgunProjectileSpeed: 25
     shotgunSound: /Audio/PizReb/Boss/10hbm/shotgun.ogg
     shotgunEquipSound: /Audio/PizReb/Boss/10hbm/shotgunequip.ogg
     grandValleyCooldown: 9
