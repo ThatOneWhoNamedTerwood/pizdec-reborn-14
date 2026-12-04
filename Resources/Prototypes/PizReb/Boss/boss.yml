@@ -267,7 +267,7 @@
   - type: Boss
     boss: TenHourBurstMan
   - type: TenHourBurstMan
-    abilityGap: 2.0
+    abilityGap: 1.0
     aggroRange: 40
     darkheartCooldown: 10
     darkheartRange: 3
