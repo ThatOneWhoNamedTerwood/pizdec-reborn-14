@@ -78,9 +78,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
 
     private void OnShutdown(Entity<TenHourBurstManComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.Parasite != null && !Deleted(ent.Comp.Parasite.Value))
-            Del(ent.Comp.Parasite.Value);
-        ent.Comp.Parasite = null;
+        RemoveStarPlatinumStand(ent.Comp);
     }
 
     private void OnTwilightDoAfter(Entity<TenHourBurstManComponent> ent, ref TwilightDoAfterEvent args)
@@ -98,13 +96,25 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             _transform.SetWorldRotation(crack, _random.NextAngle());
         }
         PlayBossSound(ent.Owner, comp.TwilightSound);
+        var hits = 0;
         foreach (var other in _lookup.GetEntitiesInRange(Transform(ent.Owner).Coordinates, comp.TwilightRadius, LookupFlags.Dynamic))
         {
             if (!IsPlayerAlive(other))
                 continue;
+            hits++;
             ApplyDamage(other, "Blunt", comp.TwilightDamage, ent.Owner);
             _stun.TryKnockdown(other, comp.TwilightStun, true);
         }
+
+        if (hits == 0)
+        {
+            // Missed the slam: stand still for a while, then finish.
+            comp.StepTime = now + comp.TwilightMissStun;
+            comp.StunnedUntil = comp.StepTime;
+            SleepNpc(ent.Owner);
+            return;
+        }
+
         Finish(ent.Owner, comp, HbmAbility.Twilight, comp.TwilightCooldown, now);
     }
 
@@ -144,6 +154,12 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 SleepNpc(uid);
                 continue;
             }
+            if (now < comp.StunnedUntil)
+            {
+                SleepNpc(uid);
+                continue;
+            }
+
             UpdateTarget(uid, comp, boss, now);
             if (comp.Target == null)
                 continue;
@@ -241,6 +257,10 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             options.Add(HbmAbility.GrandValley);
         if (options.Count == 0)
             return HbmAbility.None;
+        if (options.Count > 1)
+            options.Remove(comp.LastAbility);
+        if (options.Count == 0)
+            return HbmAbility.None;
         return _random.Pick(options);
     }
 
@@ -266,7 +286,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 break;
             case HbmAbility.Twilight:
                 SetState(uid, TenHourBurstManVisualState.PeaceForAll);
-                ApplySpeed(uid, comp, comp.TwilightSlow, now);
+                ApplySpeed(uid, comp, comp.TwilightSpeed, now);
                 comp.StepTime = now + comp.TwilightDelay;
                 if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, comp.TwilightDelay, new TwilightDoAfterEvent(), uid)
                 {
@@ -279,15 +299,21 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             case HbmAbility.Holoparasite:
                 SetState(uid, TenHourBurstManVisualState.Default);
                 ApplySpeed(uid, comp, comp.HoloparasiteSlow, now);
-                comp.StepTime = now + comp.HoloparasiteDuration;
-                if (SpawnParasite(uid, comp) && comp.HoloparasiteSound != null)
+                comp.HitsLeft = comp.StarPlatinumHits;
+                comp.StepTime = now + comp.StarPlatinumGap;
+                SpawnStarPlatinumStand(uid, comp);
+                if (comp.HoloparasiteSound != null)
                     PlayBossSound(uid, comp.HoloparasiteSound);
                 break;
             case HbmAbility.Vampirism:
                 SetState(uid, TenHourBurstManVisualState.Default);
                 SetGlow(uid, Color.Red, 0.6f);
-                comp.DashesLeft = comp.VampirismDashes;
-                comp.StepTime = now + comp.VampirismDelay;
+                comp.LockedTarget = target;
+                comp.DashesLeft = bossPhase(comp) ? comp.VampirismDashesPhase2 : comp.VampirismDashes;
+                var windup = bossPhase(comp) ? comp.VampirismWindupPhase2 : comp.VampirismWindup;
+                comp.StepTime = now + windup;
+                ApplySpeed(uid, comp, bossPhase(comp) ? 1.375f : 1.25f, now);
+                Spawn(comp.VampirismMarker, Transform(target).Coordinates);
                 if (comp.VampirismSound != null)
                     PlayBossSound(uid, comp.VampirismSound);
                 break;
@@ -301,7 +327,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 break;
             case HbmAbility.GrandValley:
                 SetState(uid, TenHourBurstManVisualState.Default);
-                SetGlow(uid, Color.Red, 0.8f);
+                SetGlow(uid, Color.Purple, 0.8f);
                 ApplySpeed(uid, comp, comp.GrandValleySlow, now);
                 comp.ShotsLeft = comp.GrandValleyShots;
                 comp.StepTime = now;
@@ -310,6 +336,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 break;
             case HbmAbility.StrongLeft:
                 SetState(uid, TenHourBurstManVisualState.Default);
+                ApplySpeed(uid, comp, comp.StrongLeftSlow, now);
                 comp.StepTime = now + comp.StrongLeftChase;
                 break;
         }
@@ -317,6 +344,10 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
 
     private void UpdateAbility(EntityUid uid, TenHourBurstManComponent comp, EntityUid target, TimeSpan now)
     {
+        if (comp.Ability == HbmAbility.Vampirism && comp.LockedTarget != null &&
+            Exists(comp.LockedTarget.Value) && IsPlayerAlive(comp.LockedTarget.Value))
+            target = comp.LockedTarget.Value;
+
         var distance = GetDistance(uid, target);
         switch (comp.Ability)
         {
@@ -344,10 +375,23 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 }
                 break;
             case HbmAbility.Twilight:
+                if (now >= comp.StepTime)
+                    Finish(uid, comp, HbmAbility.Twilight, comp.TwilightCooldown, now);
                 break;
             case HbmAbility.Holoparasite:
                 if (now < comp.StepTime)
                     break;
+                if (comp.HitsLeft > 0)
+                {
+                    if (distance <= comp.HoloparasiteRange)
+                    {
+                        ApplyDamage(target, "Blunt", comp.StarPlatinumDamage, uid);
+                        Spawn("BossShockwave", Transform(target).Coordinates);
+                    }
+                    comp.HitsLeft--;
+                    comp.StepTime = now + comp.StarPlatinumGap;
+                    break;
+                }
                 Finish(uid, comp, HbmAbility.Holoparasite, comp.HoloparasiteCooldown, now);
                 break;
             case HbmAbility.Vampirism:
@@ -434,22 +478,28 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
     private void Finish(EntityUid uid, TenHourBurstManComponent comp, HbmAbility ability, TimeSpan cooldown, TimeSpan now)
     {
         comp.Cooldowns[ability] = now + cooldown;
+        comp.LastAbility = ability;
         comp.Ability = HbmAbility.None;
+        comp.LockedTarget = null;
         comp.NextDecision = now + comp.AbilityGap;
         WakeNpc(uid);
         SetState(uid, TenHourBurstManVisualState.Default);
         SetGlow(uid, Color.White, 0f);
         RestoreSpeed(uid, comp);
         if (ability == HbmAbility.Holoparasite)
-            RemoveParasite(comp);
+            RemoveStarPlatinumStand(comp);
+        if (ability is HbmAbility.GrandValley or HbmAbility.StrongLeft)
+        {
+            comp.StunnedUntil = now + TimeSpan.FromSeconds(2);
+            SleepNpc(uid);
+        }
     }
 
     private void CancelAbility(Entity<TenHourBurstManComponent> ent)
     {
         var comp = ent.Comp;
-        if (comp.Parasite != null && !Deleted(comp.Parasite.Value))
-            Del(comp.Parasite.Value);
-        comp.Parasite = null;
+        RemoveStarPlatinumStand(comp);
+        comp.LockedTarget = null;
         comp.Ability = HbmAbility.None;
         comp.Step = 0;
         if (comp.TwilightDoAfter != null)
@@ -560,18 +610,28 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         }
     }
 
-    private bool SpawnParasite(EntityUid uid, TenHourBurstManComponent comp)
+    private void SpawnStarPlatinumStand(EntityUid uid, TenHourBurstManComponent comp)
     {
-        var parasite = Spawn(comp.HoloparasiteProto, Transform(uid).Coordinates);
-        comp.Parasite = parasite;
-        return true;
+        RemoveStarPlatinumStand(comp);
+        var stand = Spawn(comp.StarPlatinumProto, Transform(uid).Coordinates);
+        comp.StarPlatinumStand = stand;
+        if (TryComp<TransformComponent>(stand, out var standXform))
+        {
+            _transform.SetParent(stand, standXform, uid);
+            _transform.SetLocalPosition(standXform, new Vector2(0.9f, 0f));
+        }
     }
 
-    private void RemoveParasite(TenHourBurstManComponent comp)
+    private void RemoveStarPlatinumStand(TenHourBurstManComponent comp)
     {
-        if (comp.Parasite != null && !Deleted(comp.Parasite.Value))
-            Del(comp.Parasite.Value);
-        comp.Parasite = null;
+        if (comp.StarPlatinumStand != null && !Deleted(comp.StarPlatinumStand.Value))
+            Del(comp.StarPlatinumStand.Value);
+        comp.StarPlatinumStand = null;
+    }
+
+    private bool bossPhase(TenHourBurstManComponent comp)
+    {
+        return TryComp<BossComponent>(comp.Owner, out var boss) && boss.Phase >= 1;
     }
 
     private void GrabIntoDarkness(EntityUid boss, EntityUid victim)
@@ -585,7 +645,9 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             _transform.SetCoordinates(victim, xform.Coordinates);
             return;
         }
-        QueueDel(victim);
+
+        // No darkness on the map: don't delete the player, just hurt them badly.
+        ApplyDamage(victim, "Blunt", 80f, boss);
     }
 
     private void ApplyDamage(EntityUid target, string type, float amount, EntityUid? origin)

@@ -123,6 +123,41 @@
     radius: 2
 
 - type: entity
+  id: BossStarPlatinumStand
+  name: star platinum
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Mobs/Aliens/Guardians/guardians.rsi
+    layers:
+    - state: magic_base
+      color: "#B23BFF"
+    - state: magic_flare
+      color: "#C77BFF"
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 30
+  - type: PointLight
+    color: "#B23BFF"
+    energy: 1.5
+    radius: 3
+
+- type: entity
+  id: BossVampirismMarker
+  name: vampirism marker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
+    scale: 2.4, 2.4
+    layers:
+    - state: blastwave
+      color: "#B23A3A"
+      shader: unshaded
+  - type: TimedDespawn
+    lifetime: 1.2
+
+- type: entity
   parent: SimpleSpaceMobBase
   id: MobBossHoloparasite
   name: holoparasite
@@ -204,14 +239,14 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1500: Dead
+      3000: Dead
   - type: MeleeWeapon
     angle: 0
     animation: BossWeaponArcNone
     wideAnimation: BossWeaponArcNone
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.8
-    baseSprintSpeed: 3.6
+    baseWalkSpeed: 4.0
+    baseSprintSpeed: 5.5
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
@@ -227,8 +262,8 @@
     darkheartRange: 3
     darkheartDashes: 3
     darkheartGap: 0.5
-    darkheartDamage: 25
-    darkheartHeal: 75
+    darkheartDamage: 45
+    darkheartHeal: 45
     darkheartSpeed: 16
     darkheartSound: /Audio/PizReb/Boss/10hbm/darkheart.ogg
     twilightCooldown: 20
@@ -237,18 +272,27 @@
     twilightRadius: 3.5
     twilightDamage: 45
     twilightStun: 2
-    twilightSlow: 0.85
+    twilightSpeed: 1.5
+    twilightMissStun: 2.5
     twilightSound: /Audio/PizReb/Boss/10hbm/twilight.ogg
     holoparasiteCooldown: 15
-    holoparasiteRange: 5
+    holoparasiteRange: 2.2
     holoparasiteDuration: 5
-    holoparasiteSlow: 0.5
+    holoparasiteSlow: 0.6
+    starPlatinumHits: 6
+    starPlatinumGap: 0.25
+    starPlatinumDamage: 12
+    starPlatinumProto: BossStarPlatinumStand
     holoparasiteSound: /Audio/PizReb/Boss/10hbm/holoparasite.ogg
-    vampirismEnabled: false
+    vampirismEnabled: true
     vampirismCooldown: 14
     vampirismRange: 3
     vampirismDelay: 0.5
-    vampirismDashes: 2
+    vampirismDashes: 1
+    vampirismDashesPhase2: 3
+    vampirismWindup: 1.0
+    vampirismWindupPhase2: 0.6
+    vampirismMarker: BossVampirismMarker
     vampirismGap: 1
     vampirismMissTime: 2.5
     vampirismSpeed: 16
@@ -257,10 +301,10 @@
     shotgunMinRange: 3.5
     shotgunMaxRange: 22
     shotgunShots: 4
-    shotgunGap: 0.5
-    shotgunPellets: 6
-    shotgunSpread: 7
-    shotgunSlow: 0.25
+    shotgunGap: 0.25
+    shotgunPellets: 8
+    shotgunSpread: 10
+    shotgunSlow: 0.5
     shotgunProjectileSpeed: 25
     shotgunSound: /Audio/PizReb/Boss/10hbm/shotgun.ogg
     shotgunEquipSound: /Audio/PizReb/Boss/10hbm/shotgunequip.ogg
@@ -268,10 +312,11 @@
     grandValleyMinRange: 3.5
     grandValleyMaxRange: 22
     grandValleyShots: 4
-    grandValleySlow: 0.5
+    grandValleySlow: 1.5
     grandValleyGap: 0.25
     grandValleyProjectileSpeed: 22
     grandValleySound: /Audio/PizReb/Boss/10hbm/grandvalley.ogg
+    strongLeftSlow: 1.5
     strongLeftCooldown: 10
     strongLeftRange: 1.6
     strongLeftDamage: 45

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
@@ -75,7 +75,10 @@ public sealed partial class TenHourBurstManComponent : Component
     public TimeSpan TwilightStun = TimeSpan.FromSeconds(2);
 
     [DataField]
-    public float TwilightSlow = 0.85f;
+    public float TwilightSpeed = 1.5f;
+
+    [DataField]
+    public TimeSpan TwilightMissStun = TimeSpan.FromSeconds(2.5);
 
     [DataField]
     public EntProtoId TwilightEffect = "BossTwilightWave";
@@ -87,13 +90,25 @@ public sealed partial class TenHourBurstManComponent : Component
     public TimeSpan HoloparasiteCooldown = TimeSpan.FromSeconds(15);
 
     [DataField]
-    public float HoloparasiteRange = 5f;
+    public float HoloparasiteRange = 2.2f;
 
     [DataField]
     public TimeSpan HoloparasiteDuration = TimeSpan.FromSeconds(5);
 
     [DataField]
-    public float HoloparasiteSlow = 0.9f;
+    public float HoloparasiteSlow = 0.6f;
+
+    [DataField]
+    public int StarPlatinumHits = 6;
+
+    [DataField]
+    public TimeSpan StarPlatinumGap = TimeSpan.FromSeconds(0.25);
+
+    [DataField]
+    public float StarPlatinumDamage = 12f;
+
+    [DataField]
+    public EntProtoId StarPlatinumProto = "BossStarPlatinumStand";
 
     [DataField]
     public EntProtoId HoloparasiteProto = "MobBossHoloparasite";
@@ -114,7 +129,19 @@ public sealed partial class TenHourBurstManComponent : Component
     public TimeSpan VampirismDelay = TimeSpan.FromSeconds(0.5);
 
     [DataField]
-    public int VampirismDashes = 2;
+    public int VampirismDashes = 1;
+
+    [DataField]
+    public int VampirismDashesPhase2 = 3;
+
+    [DataField]
+    public TimeSpan VampirismWindup = TimeSpan.FromSeconds(1);
+
+    [DataField]
+    public TimeSpan VampirismWindupPhase2 = TimeSpan.FromSeconds(0.6);
+
+    [DataField]
+    public EntProtoId VampirismMarker = "BossVampirismMarker";
 
     [DataField]
     public TimeSpan VampirismGap = TimeSpan.FromSeconds(1);
@@ -212,6 +239,9 @@ public sealed partial class TenHourBurstManComponent : Component
     public float StrongLeftPush = 9f;
 
     [DataField]
+    public float StrongLeftSlow = 1.5f;
+
+    [DataField]
     public TimeSpan StrongLeftChase = TimeSpan.FromSeconds(3);
 
     [DataField]
@@ -230,6 +260,11 @@ public sealed partial class TenHourBurstManComponent : Component
     public bool DashHit;
     public bool AbilityHit;
     public EntityUid? Parasite;
+    public EntityUid? StarPlatinumStand;
+    public EntityUid? LockedTarget;
+    public HbmAbility LastAbility = HbmAbility.None;
+    public int HitsLeft;
+    public TimeSpan StunnedUntil;
     public float StoredWalk = 1f;
     public float StoredSprint = 1f;
     public readonly Dictionary<HbmAbility, TimeSpan> Cooldowns = new();
