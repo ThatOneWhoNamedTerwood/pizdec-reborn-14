@@ -113,7 +113,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             // Missed the slam: stand still for a while, then finish in Update.
             comp.Step = 1;
             comp.StepTime = now + comp.TwilightMissStun;
-            SleepNpc(ent.Owner);
+            Freeze(ent.Owner, comp);
             return;
         }
 
@@ -158,8 +158,13 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             }
             if (now < comp.StunnedUntil)
             {
-                SleepNpc(uid);
+                Freeze(uid, comp);
                 continue;
+            }
+            if (comp.StunnedUntil != default)
+            {
+                comp.StunnedUntil = default;
+                Unfreeze(uid, comp);
             }
 
             UpdateTarget(uid, comp, boss, now);
@@ -288,8 +293,12 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         comp.ShotsLeft = 0;
         comp.DashHit = false;
         comp.AbilityHit = false;
-        if (ability is not (HbmAbility.StrongLeft or HbmAbility.Holoparasite))
-            SleepNpc(uid);
+        if (ability is HbmAbility.Darkheart
+            or HbmAbility.Twilight
+            or HbmAbility.Vampirism
+            or HbmAbility.Shotgun
+            or HbmAbility.GrandValley)
+            Freeze(uid, comp);
         switch (ability)
         {
             case HbmAbility.Darkheart:
@@ -450,7 +459,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                         comp.VampirismStep = 2;
                         comp.StepTime = now + comp.VampirismMissTime;
                         comp.StunnedUntil = comp.StepTime;
-                        SleepNpc(uid);
+                        Freeze(uid, comp);
                     }
                     break;
                 }
@@ -519,16 +528,15 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         comp.Ability = HbmAbility.None;
         comp.LockedTarget = null;
         comp.NextDecision = now + comp.AbilityGap;
-        WakeNpc(uid);
         SetState(uid, TenHourBurstManVisualState.Default);
         SetGlow(uid, Color.White, 0f);
-        RestoreSpeed(uid, comp);
+        Unfreeze(uid, comp);
         if (ability == HbmAbility.Holoparasite)
             RemoveStarPlatinumStand(comp);
         if (ability is HbmAbility.GrandValley or HbmAbility.StrongLeft)
         {
             comp.StunnedUntil = now + TimeSpan.FromSeconds(2);
-            SleepNpc(uid);
+            Freeze(uid, comp);
         }
     }
 
@@ -541,6 +549,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         comp.VampirismStep = 0;
         comp.Ability = HbmAbility.None;
         comp.Step = 0;
+        Unfreeze(ent.Owner, comp);
         if (comp.TwilightDoAfter != null)
         {
             _doAfter.Cancel(comp.TwilightDoAfter);
@@ -558,6 +567,27 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             return;
         _audio.PlayGlobal(sound, Filter.Pvs(uid), recordReplay: false, new AudioParams().WithVolume(-3f));
     }
+    private void Freeze(EntityUid uid, TenHourBurstManComponent comp)
+    {
+        if (comp.Frozen || !TryComp<MovementSpeedModifierComponent>(uid, out var movement))
+            return;
+        comp.StoredWalk = movement.BaseWalkSpeed;
+        comp.StoredSprint = movement.BaseSprintSpeed;
+        _speed.ChangeBaseSpeed(uid, 0f, 0f, movement.BaseAcceleration);
+        comp.Frozen = true;
+    }
+
+    private void Unfreeze(EntityUid uid, TenHourBurstManComponent comp)
+    {
+        if (!comp.Frozen)
+            return;
+        if (TryComp<MovementSpeedModifierComponent>(uid, out var movement))
+            _speed.ChangeBaseSpeed(uid, comp.StoredWalk, comp.StoredSprint, movement.BaseAcceleration);
+        comp.Frozen = false;
+        comp.StoredWalk = 0f;
+        comp.StoredSprint = 0f;
+    }
+
     private void SleepNpc(EntityUid uid)
     {
         if (TerminatingOrDeleted(uid))

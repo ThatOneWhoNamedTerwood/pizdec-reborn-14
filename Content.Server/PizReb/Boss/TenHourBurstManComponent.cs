@@ -271,6 +271,7 @@ public sealed partial class TenHourBurstManComponent : Component
     public HbmAbility LastAbility = HbmAbility.None;
     public int HitsLeft;
     public TimeSpan StunnedUntil;
+    public bool Frozen;
     public float StoredWalk = 1f;
     public float StoredSprint = 1f;
     public readonly Dictionary<HbmAbility, TimeSpan> Cooldowns = new();
