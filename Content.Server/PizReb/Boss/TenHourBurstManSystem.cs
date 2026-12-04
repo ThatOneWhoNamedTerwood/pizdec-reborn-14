@@ -166,6 +166,19 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             if (comp.Target == null)
                 continue;
             var target = comp.Target.Value;
+
+            if (comp.Ability == HbmAbility.Holoparasite &&
+                comp.StarPlatinumStand is { } stand &&
+                !Deleted(stand))
+            {
+                var direction = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(uid);
+                if (direction.LengthSquared() < 0.001f)
+                    direction = Vector2.Zero;
+                else
+                    direction = direction.Normalized();
+                _transform.SetWorldPosition(stand, _transform.GetWorldPosition(uid) + direction * 0.8f);
+            }
+
             if (comp.Ability == HbmAbility.None)
             {
                 if (now >= comp.NextDecision)
@@ -647,11 +660,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             direction = new Vector2(1f, 0f);
         direction = direction.Normalized();
 
-        if (TryComp<TransformComponent>(stand, out var standXform))
-        {
-            _transform.SetParent(stand, standXform, uid);
-            _transform.SetLocalPosition(standXform, direction * 0.8f);
-        }
+        _transform.SetWorldPosition(stand, _transform.GetWorldPosition(uid) + direction * 0.8f);
     }
 
     private void RemoveStarPlatinumStand(TenHourBurstManComponent comp)

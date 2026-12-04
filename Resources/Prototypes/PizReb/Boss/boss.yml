@@ -145,8 +145,6 @@
     attackRate: 4
     range: 1.8
     angle: 60
-    animation: WeaponArcFist
-    wideAnimation: WeaponArcFist
     soundHit:
       collection: Punch
     damage:
