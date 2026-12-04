@@ -239,10 +239,20 @@ public sealed partial class MeleeWeaponSystem
         var query = EntityQueryEnumerator<TrackUserComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var arcComponent, out var xform))
         {
-            if (arcComponent.User == null || EntityManager.Deleted(arcComponent.User))
+            if (EntityManager.Deleted(uid))
+                continue;
+            if (arcComponent.User is not { } user || EntityManager.Deleted(user))
+                continue;
+            if (!TryComp<TransformComponent>(user, out var userXform))
                 continue;
 
-            var targetPos = TransformSystem.GetWorldPosition(arcComponent.User.Value);
+            // The grid can be unloaded mid-swing; don't try to move entities whose parent is gone.
+            if (userXform.ParentUid.IsValid() && EntityManager.Deleted(userXform.ParentUid))
+                continue;
+            if (xform.ParentUid.IsValid() && EntityManager.Deleted(xform.ParentUid))
+                continue;
+
+            var targetPos = TransformSystem.GetWorldPosition(user);
 
             if (arcComponent.Offset != Vector2.Zero)
             {
