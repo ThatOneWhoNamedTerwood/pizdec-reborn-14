@@ -256,8 +256,8 @@
     animation: BossWeaponArcNone
     wideAnimation: BossWeaponArcNone
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.8
-    baseSprintSpeed: 5.2
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 4.2
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
