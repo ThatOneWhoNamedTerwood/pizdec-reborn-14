@@ -168,7 +168,10 @@ public sealed partial class TenHourBurstManComponent : Component
     public int ShotgunShots = 4;
 
     [DataField]
-    public TimeSpan ShotgunGap = TimeSpan.FromSeconds(0.5);
+    public TimeSpan ShotgunGap = TimeSpan.FromSeconds(0.4);
+
+    [DataField]
+    public TimeSpan ShotgunGapPhase2 = TimeSpan.FromSeconds(0.25);
 
     [DataField]
     public int ShotgunPellets = 6;
@@ -261,7 +264,10 @@ public sealed partial class TenHourBurstManComponent : Component
     public bool AbilityHit;
     public EntityUid? Parasite;
     public EntityUid? StarPlatinumStand;
+    public EntityUid? VampirismMarkerEntity;
     public EntityUid? LockedTarget;
+    public Vector2 LockedPoint;
+    public int VampirismStep;
     public HbmAbility LastAbility = HbmAbility.None;
     public int HitsLeft;
     public TimeSpan StunnedUntil;

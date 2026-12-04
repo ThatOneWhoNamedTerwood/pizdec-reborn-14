@@ -17,6 +17,7 @@ using Content.Shared.NPC;
 using Content.Shared.PizReb.Boss;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
@@ -41,6 +42,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private SharedPointLightSystem _light = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -108,9 +110,9 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
 
         if (hits == 0)
         {
-            // Missed the slam: stand still for a while, then finish.
+            // Missed the slam: stand still for a while, then finish in Update.
+            comp.Step = 1;
             comp.StepTime = now + comp.TwilightMissStun;
-            comp.StunnedUntil = comp.StepTime;
             SleepNpc(ent.Owner);
             return;
         }
@@ -273,8 +275,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         comp.ShotsLeft = 0;
         comp.DashHit = false;
         comp.AbilityHit = false;
-        if (ability is HbmAbility.Darkheart or HbmAbility.Twilight or HbmAbility.Vampirism)
-            SleepNpc(uid);
+        SleepNpc(uid);
         switch (ability)
         {
             case HbmAbility.Darkheart:
@@ -286,7 +287,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 break;
             case HbmAbility.Twilight:
                 SetState(uid, TenHourBurstManVisualState.PeaceForAll);
-                ApplySpeed(uid, comp, comp.TwilightSpeed, now);
+                comp.Step = 0;
                 comp.StepTime = now + comp.TwilightDelay;
                 if (_doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid, comp.TwilightDelay, new TwilightDoAfterEvent(), uid)
                 {
@@ -298,10 +299,9 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 break;
             case HbmAbility.Holoparasite:
                 SetState(uid, TenHourBurstManVisualState.Default);
-                ApplySpeed(uid, comp, comp.HoloparasiteSlow, now);
                 comp.HitsLeft = comp.StarPlatinumHits;
                 comp.StepTime = now + comp.StarPlatinumGap;
-                SpawnStarPlatinumStand(uid, comp);
+                SpawnStarPlatinumStand(uid, comp, target);
                 if (comp.HoloparasiteSound != null)
                     PlayBossSound(uid, comp.HoloparasiteSound);
                 break;
@@ -310,16 +310,12 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 SetGlow(uid, Color.Red, 0.6f);
                 comp.LockedTarget = target;
                 comp.DashesLeft = bossPhase(comp) ? comp.VampirismDashesPhase2 : comp.VampirismDashes;
-                var windup = bossPhase(comp) ? comp.VampirismWindupPhase2 : comp.VampirismWindup;
-                comp.StepTime = now + windup;
-                ApplySpeed(uid, comp, bossPhase(comp) ? 1.375f : 1.25f, now);
-                Spawn(comp.VampirismMarker, Transform(target).Coordinates);
+                BeginVampirismAttempt(uid, comp, target, now);
                 if (comp.VampirismSound != null)
                     PlayBossSound(uid, comp.VampirismSound);
                 break;
             case HbmAbility.Shotgun:
                 SetState(uid, TenHourBurstManVisualState.Shotgun);
-                ApplySpeed(uid, comp, comp.ShotgunSlow, now);
                 comp.ShotsLeft = comp.ShotgunShots;
                 comp.StepTime = now;
                 if (comp.ShotgunEquipSound != null)
@@ -328,7 +324,6 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
             case HbmAbility.GrandValley:
                 SetState(uid, TenHourBurstManVisualState.Default);
                 SetGlow(uid, Color.Purple, 0.8f);
-                ApplySpeed(uid, comp, comp.GrandValleySlow, now);
                 comp.ShotsLeft = comp.GrandValleyShots;
                 comp.StepTime = now;
                 if (comp.GrandValleySound != null)
@@ -336,7 +331,6 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 break;
             case HbmAbility.StrongLeft:
                 SetState(uid, TenHourBurstManVisualState.Default);
-                ApplySpeed(uid, comp, comp.StrongLeftSlow, now);
                 comp.StepTime = now + comp.StrongLeftChase;
                 break;
         }
@@ -375,7 +369,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 }
                 break;
             case HbmAbility.Twilight:
-                if (now >= comp.StepTime)
+                if (comp.Step == 1 && now >= comp.StepTime)
                     Finish(uid, comp, HbmAbility.Twilight, comp.TwilightCooldown, now);
                 break;
             case HbmAbility.Holoparasite:
@@ -383,10 +377,11 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                     break;
                 if (comp.HitsLeft > 0)
                 {
-                    if (distance <= comp.HoloparasiteRange)
+                    if (comp.StarPlatinumStand is { } stand &&
+                        !Deleted(stand) &&
+                        TryComp<MeleeWeaponComponent>(stand, out var standMelee))
                     {
-                        ApplyDamage(target, "Blunt", comp.StarPlatinumDamage, uid);
-                        Spawn("BossShockwave", Transform(target).Coordinates);
+                        _melee.AttemptLightAttack(stand, stand, standMelee, target);
                     }
                     comp.HitsLeft--;
                     comp.StepTime = now + comp.StarPlatinumGap;
@@ -395,32 +390,55 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                 Finish(uid, comp, HbmAbility.Holoparasite, comp.HoloparasiteCooldown, now);
                 break;
             case HbmAbility.Vampirism:
-                if (!comp.DashHit && distance <= comp.DashHitRange)
+                if (comp.VampirismStep == 0)
                 {
-                    comp.DashHit = true;
-                    comp.AbilityHit = true;
-                    GrabIntoDarkness(uid, target);
-                    Finish(uid, comp, HbmAbility.Vampirism, comp.VampirismCooldown, now);
-                    break;
-                }
-                if (now < comp.StepTime)
-                    break;
-                if (comp.DashesLeft > 0)
-                {
-                    Dash(uid, comp, target, comp.VampirismSpeed);
-                    comp.DashesLeft--;
+                    if (comp.VampirismMarkerEntity is { } marker && !Deleted(marker))
+                        _transform.SetCoordinates(marker, Transform(target).Coordinates);
+
+                    if (now < comp.StepTime)
+                        break;
+
+                    comp.LockedPoint = _transform.GetWorldPosition(target);
+                    ClearVampirismMarker(comp);
+                    comp.VampirismStep = 1;
                     comp.DashHit = false;
-                    comp.StepTime = now + comp.VampirismGap;
+                    comp.StepTime = now + TimeSpan.FromSeconds(0.45);
+                    DashToPoint(uid, comp.LockedPoint, comp.VampirismSpeed);
+                    break;
                 }
-                else if (comp.Step == 0)
+
+                if (comp.VampirismStep == 1)
                 {
-                    comp.Step = 1;
-                    comp.StepTime = now + comp.VampirismMissTime;
+                    if (!comp.DashHit && distance <= comp.DashHitRange)
+                    {
+                        comp.DashHit = true;
+                        comp.AbilityHit = true;
+                        GrabIntoDarkness(uid, target);
+                        Finish(uid, comp, HbmAbility.Vampirism, comp.VampirismCooldown, now);
+                        break;
+                    }
+
+                    if (now < comp.StepTime)
+                        break;
+
+                    comp.DashesLeft--;
+                    comp.VampirismStep = 0;
+                    if (comp.DashesLeft > 0)
+                    {
+                        BeginVampirismAttempt(uid, comp, comp.LockedTarget ?? target, now);
+                    }
+                    else
+                    {
+                        comp.VampirismStep = 2;
+                        comp.StepTime = now + comp.VampirismMissTime;
+                        comp.StunnedUntil = comp.StepTime;
+                        SleepNpc(uid);
+                    }
+                    break;
                 }
-                else
-                {
+
+                if (now >= comp.StepTime)
                     Finish(uid, comp, HbmAbility.Vampirism, comp.VampirismCooldown, now);
-                }
                 break;
             case HbmAbility.Shotgun:
                 if (now < comp.StepTime)
@@ -430,7 +448,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                     Shoot(uid, target, comp.ShotgunProjectile, comp.ShotgunProjectileSpeed, comp.ShotgunPellets, comp.ShotgunSpread);
                     PlayBossSound(uid, comp.ShotgunSound);
                     comp.ShotsLeft--;
-                    comp.StepTime = now + comp.ShotgunGap;
+                    comp.StepTime = now + (bossPhase(comp) ? comp.ShotgunGapPhase2 : comp.ShotgunGap);
                 }
                 else
                 {
@@ -444,7 +462,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
                     break;
                 if (comp.ShotsLeft > 0)
                 {
-                    Shoot(uid, target, comp.GrandValleyProjectile, comp.GrandValleyProjectileSpeed);
+                    ShootAt(uid, GetLaggedPosition(comp, target), comp.GrandValleyProjectile, comp.GrandValleyProjectileSpeed);
                     comp.ShotsLeft--;
                     comp.StepTime = now + comp.GrandValleyGap;
                 }
@@ -479,6 +497,7 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
     {
         comp.Cooldowns[ability] = now + cooldown;
         comp.LastAbility = ability;
+        ClearVampirismMarker(comp);
         comp.Ability = HbmAbility.None;
         comp.LockedTarget = null;
         comp.NextDecision = now + comp.AbilityGap;
@@ -499,7 +518,9 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
     {
         var comp = ent.Comp;
         RemoveStarPlatinumStand(comp);
+        ClearVampirismMarker(comp);
         comp.LockedTarget = null;
+        comp.VampirismStep = 0;
         comp.Ability = HbmAbility.None;
         comp.Step = 0;
         if (comp.TwilightDoAfter != null)
@@ -610,15 +631,21 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
         }
     }
 
-    private void SpawnStarPlatinumStand(EntityUid uid, TenHourBurstManComponent comp)
+    private void SpawnStarPlatinumStand(EntityUid uid, TenHourBurstManComponent comp, EntityUid target)
     {
         RemoveStarPlatinumStand(comp);
         var stand = Spawn(comp.StarPlatinumProto, Transform(uid).Coordinates);
         comp.StarPlatinumStand = stand;
+
+        var direction = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(uid);
+        if (direction.LengthSquared() < 0.001f)
+            direction = new Vector2(1f, 0f);
+        direction = direction.Normalized();
+
         if (TryComp<TransformComponent>(stand, out var standXform))
         {
             _transform.SetParent(stand, standXform, uid);
-            _transform.SetLocalPosition(standXform, new Vector2(0.9f, 0f));
+            _transform.SetLocalPosition(standXform, direction * 0.8f);
         }
     }
 
@@ -632,6 +659,48 @@ public sealed partial class TenHourBurstManSystem : EntitySystem
     private bool bossPhase(TenHourBurstManComponent comp)
     {
         return TryComp<BossComponent>(comp.Owner, out var boss) && boss.Phase >= 1;
+    }
+
+    private void BeginVampirismAttempt(EntityUid uid, TenHourBurstManComponent comp, EntityUid target, TimeSpan now)
+    {
+        comp.VampirismStep = 0;
+        comp.StepTime = now + (bossPhase(comp) ? comp.VampirismWindupPhase2 : comp.VampirismWindup);
+        ClearVampirismMarker(comp);
+        comp.VampirismMarkerEntity = Spawn(comp.VampirismMarker, Transform(target).Coordinates);
+    }
+
+    private void ClearVampirismMarker(TenHourBurstManComponent comp)
+    {
+        if (comp.VampirismMarkerEntity is { } marker && !Deleted(marker))
+            Del(marker);
+        comp.VampirismMarkerEntity = null;
+    }
+
+    private void DashToPoint(EntityUid uid, Vector2 point, float speed)
+    {
+        var direction = point - _transform.GetWorldPosition(uid);
+        if (direction.LengthSquared() < 0.0001f)
+            return;
+        _throwing.TryThrow(uid, direction, speed, pushbackRatio: 0f, recoil: false, animated: false,
+            playSound: false, doSpin: false);
+    }
+
+    private void ShootAt(EntityUid uid, Vector2 targetPosition, EntProtoId projectile, float speed, int pellets = 1, float spread = 0f)
+    {
+        var bossPosition = _transform.GetWorldPosition(uid);
+        var direction = targetPosition - bossPosition;
+        if (direction.LengthSquared() < 0.0001f)
+            return;
+        var coords = Transform(uid).Coordinates;
+        var baseAngle = Angle.FromWorldVec(direction);
+        var count = Math.Max(pellets, 1);
+        for (var i = 0; i < count; i++)
+        {
+            var offset = spread <= 0f ? Angle.Zero : Angle.FromDegrees(_random.NextFloat(-spread, spread));
+            var pelletDirection = (baseAngle + offset).ToWorldVec();
+            var projectileUid = Spawn(projectile, coords);
+            _gun.ShootProjectile(projectileUid, pelletDirection, Vector2.Zero, null, uid, speed);
+        }
     }
 
     private void GrabIntoDarkness(EntityUid boss, EntityUid victim)

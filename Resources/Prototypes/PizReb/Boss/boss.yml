@@ -17,7 +17,7 @@
   - threshold: 0.5
     music: /Audio/PizReb/Boss/10hbm/theme2.ogg
     spriteState: 10hbm
-    speedMultiplier: 1.15
+    speedMultiplier: 1.2
     damageTakenMultiplier: 2
     transitionDuration: 6
     transitionSpriteState: 10hbm_drink
@@ -141,6 +141,17 @@
     color: "#B23BFF"
     energy: 1.5
     radius: 3
+  - type: MeleeWeapon
+    attackRate: 4
+    range: 1.8
+    angle: 60
+    animation: WeaponArcFist
+    wideAnimation: WeaponArcFist
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 12
 
 - type: entity
   id: BossVampirismMarker
@@ -245,8 +256,8 @@
     animation: BossWeaponArcNone
     wideAnimation: BossWeaponArcNone
   - type: MovementSpeedModifier
-    baseWalkSpeed: 4.0
-    baseSprintSpeed: 5.5
+    baseWalkSpeed: 3.4
+    baseSprintSpeed: 4.2
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
@@ -298,14 +309,15 @@
     vampirismSpeed: 16
     vampirismSound: /Audio/PizReb/Boss/10hbm/vampirism.ogg
     shotgunCooldown: 9
-    shotgunMinRange: 3.5
-    shotgunMaxRange: 22
+    shotgunMinRange: 4
+    shotgunMaxRange: 16
     shotgunShots: 4
-    shotgunGap: 0.25
-    shotgunPellets: 8
-    shotgunSpread: 10
+    shotgunGap: 0.4
+    shotgunGapPhase2: 0.25
+    shotgunPellets: 6
+    shotgunSpread: 7
     shotgunSlow: 0.5
-    shotgunProjectileSpeed: 25
+    shotgunProjectileSpeed: 18
     shotgunSound: /Audio/PizReb/Boss/10hbm/shotgun.ogg
     shotgunEquipSound: /Audio/PizReb/Boss/10hbm/shotgunequip.ogg
     grandValleyCooldown: 9
