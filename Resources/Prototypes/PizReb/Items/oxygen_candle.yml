@@ -1,0 +1,70 @@
+- type: entity
+  id: PizRebOxygenCandle
+  parent: BaseItem
+  name: Zarya oxygen candle
+  suffix: PizReb
+  description: "An emergency chemical oxygen generator. Strike it by hand: it burns for three minutes, releasing oxygen and heat. In a sealed compartment it enriches the air with oxygen — keep away from open flame. It cannot be extinguished before it burns out."
+  components:
+  - type: Sprite
+    sprite: PizReb/Items/oxygen_candle.rsi
+    layers:
+    - map: [ enum.ExpendableLightVisualLayers.Base ]
+      state: base
+    - map: [ enum.ExpendableLightVisualLayers.Glow ]
+      state: lit
+      color: "#FFFFFF"
+      visible: false
+      shader: unshaded
+    - map: [ enum.ExpendableLightVisualLayers.Overlay ]
+      state: unlit
+  - type: Icon
+    sprite: PizReb/Items/oxygen_candle.rsi
+    state: icon
+  - type: Item
+    sprite: PizReb/Items/oxygen_candle.rsi
+    heldPrefix: unlit
+    size: Small
+  - type: Appearance
+  - type: ExpendableLight
+    glowDuration: 180
+    fadeOutDuration: 10
+    iconStateSpent: spent
+    turnOnBehaviourID: turn_on
+    fadeOutBehaviourID: fade_out
+    litSound:
+      path: /Audio/Items/match_strike.ogg
+    loopedSound:
+      path: /Audio/Items/Flare/flare_burn.ogg
+      params:
+        loop: true
+        volume: -8
+        maxDistance: 5
+    dieSound:
+      path: /Audio/Items/hiss.ogg
+  - type: PointLight
+    enabled: false
+    color: "#FFB36B"
+    radius: 4
+    energy: 2.2
+    netsync: false
+  - type: LightBehaviour
+    behaviours:
+    - !type:FadeBehaviour
+      id: turn_on
+      maxDuration: 1.5
+      startValue: 0.3
+      endValue: 2.2
+    - !type:FadeBehaviour
+      id: fade_out
+      maxDuration: 10
+      startValue: 2.2
+      endValue: 0.3
+  - type: IgnitionSource
+    temperature: 1000
+  - type: OxygenCandle
+    ignitionDelay: 1.2
+    gas: Oxygen
+    molesPerSecond: 0.5
+    releaseInterval: 1
+    temperature: 420
+  - type: SpaceGarbage
