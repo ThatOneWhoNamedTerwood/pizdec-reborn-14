@@ -11,11 +11,13 @@ public sealed partial class OxygenCandleComponent : Component
     [DataField]
     public Gas Gas = Gas.Oxygen;
     [DataField]
-    public float MolesPerSecond = 0.5f;
+    public float MolesPerSecond = 8f;
     [DataField]
     public float ReleaseInterval = 1f;
     [DataField]
-    public float Temperature = 420f;
+    public float Temperature = 315f;
+    [DataField]
+    public float MaxPressure = 150f;
     public TimeSpan NextRelease;
 }
 [Serializable, NetSerializable]

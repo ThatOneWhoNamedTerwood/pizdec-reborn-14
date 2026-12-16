@@ -64,7 +64,8 @@
   - type: OxygenCandle
     ignitionDelay: 1.2
     gas: Oxygen
-    molesPerSecond: 0.5
+    molesPerSecond: 8
     releaseInterval: 1
-    temperature: 420
+    temperature: 315
+    maxPressure: 150
   - type: SpaceGarbage
