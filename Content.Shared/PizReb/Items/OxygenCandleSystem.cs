@@ -11,6 +11,7 @@ public sealed partial class OxygenCandleSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private ExpendableLightSystem _expendableLight = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private IGameTiming _timing = default!;
     public override void Initialize()
     {
@@ -59,6 +60,8 @@ public sealed partial class OxygenCandleSystem : EntitySystem
                 case ExpendableLightState.Lit:
                     var remaining = light.StateExpiryTime - _timing.CurTime;
                     args.PushMarkup(Loc.GetString("oxygen-candle-examine-lit", ("seconds", Math.Max(0, (int)Math.Ceiling(remaining.TotalSeconds)))));
+                    var valveClosed = _appearance.TryGetData<bool>(ent.Owner, OxygenCandleVisuals.ValveClosed, out var closed) && closed;
+                    args.PushMarkup(Loc.GetString(valveClosed ? "oxygen-candle-examine-valve-closed" : "oxygen-candle-examine-valve-open"));
                     break;
                 case ExpendableLightState.Fading:
                     args.PushMarkup(Loc.GetString("oxygen-candle-examine-fading"));
@@ -68,7 +71,7 @@ public sealed partial class OxygenCandleSystem : EntitySystem
                     break;
             }
             if (ent.Comp.MaxPressure > 0f && light.CurrentState is ExpendableLightState.Unlit or ExpendableLightState.Lit)
-                args.PushMarkup(Loc.GetString("oxygen-candle-examine-pressure", ("pressure", (int)MathF.Round(ent.Comp.MaxPressure))));
+                args.PushMarkup(Loc.GetString("oxygen-candle-examine-pressure", ("pressure", (int)MathF.Round(ent.Comp.MaxPressure)), ("reopen", (int)MathF.Round(ent.Comp.ReopenPressure))));
         }
     }
 }

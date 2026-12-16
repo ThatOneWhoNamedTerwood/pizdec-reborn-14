@@ -1,8 +1,10 @@
 ent-PizRebOxygenCandle = Zarya oxygen candle
-    .desc = An emergency chemical oxygen generator. Strike it by hand: it burns for three minutes, releasing oxygen and heat. In a sealed compartment it enriches the air with oxygen — keep away from open flame. It cannot be extinguished before it burns out.
+    .desc = An emergency chemical oxygen generator. Strike it by hand: it burns for three minutes, releasing oxygen and heat. In a sealed compartment it enriches the air with oxygen — keep away from open flame. It cannot be extinguished before it burns out. A safety valve shuts off the oxygen flow when the pressure gets too high.
 oxygen-candle-lit-popup = The oxygen candle ignites — mind the fire.
 oxygen-candle-examine-unlit = The candle is intact. When lit, it releases oxygen and heat for {$seconds} s.
 oxygen-candle-examine-lit = The candle is burning. Time until burnout: {$seconds} s.
 oxygen-candle-examine-fading = The candle is fading out.
 oxygen-candle-examine-dead = A cooled-down spent candle.
-oxygen-candle-examine-pressure = Oxygen release pauses when pressure reaches {$pressure} kPa.
+oxygen-candle-examine-pressure = The safety valve closes at {$pressure} kPa and reopens at {$reopen} kPa.
+oxygen-candle-examine-valve-open = The valve is open: oxygen is being released.
+oxygen-candle-examine-valve-closed = The valve is closed: oxygen release is paused until the pressure drops.

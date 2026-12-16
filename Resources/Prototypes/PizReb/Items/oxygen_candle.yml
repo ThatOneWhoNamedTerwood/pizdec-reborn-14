@@ -3,7 +3,7 @@
   parent: BaseItem
   name: Zarya oxygen candle
   suffix: PizReb
-  description: "An emergency chemical oxygen generator. Strike it by hand: it burns for three minutes, releasing oxygen and heat. In a sealed compartment it enriches the air with oxygen — keep away from open flame. It cannot be extinguished before it burns out."
+  description: "An emergency chemical oxygen generator. Strike it by hand: it burns for three minutes, releasing oxygen and heat. In a sealed compartment it enriches the air with oxygen — keep away from open flame. It cannot be extinguished before it burns out. A safety valve shuts off the oxygen flow when the pressure gets too high."
   components:
   - type: Sprite
     sprite: PizReb/Items/oxygen_candle.rsi
@@ -17,6 +17,9 @@
       shader: unshaded
     - map: [ enum.ExpendableLightVisualLayers.Overlay ]
       state: unlit
+    - map: [ enum.OxygenCandleVisualLayers.Valve ]
+      state: valve
+      visible: false
   - type: Icon
     sprite: PizReb/Items/oxygen_candle.rsi
     state: icon
@@ -68,4 +71,15 @@
     releaseInterval: 1
     temperature: 315
     maxPressure: 150
+    reopenPressure: 135
+    valveCloseSound:
+      path: /Audio/Machines/machine_switch.ogg
+      params:
+        volume: -12
+        maxDistance: 4
+    valveOpenSound:
+      path: /Audio/Items/hiss.ogg
+      params:
+        volume: -14
+        maxDistance: 4
   - type: SpaceGarbage

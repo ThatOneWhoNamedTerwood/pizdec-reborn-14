@@ -20,6 +20,9 @@
       "name": "spent"
     },
     {
+      "name": "valve"
+    },
+    {
       "name": "lit",
       "delays": [
         [
@@ -44,6 +47,14 @@
     },
     {
       "name": "lit-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "lit-paused-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "lit-paused-inhand-right",
       "directions": 4
     }
   ]
