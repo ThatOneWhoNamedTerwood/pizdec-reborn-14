@@ -1,0 +1,124 @@
+- type: entity
+  name: His Grace artistic toolbox
+  parent: BaseItem
+  id: PizRebHisGrace
+  suffix: PizReb
+  description: A heavy green toolbox with brass trim and three rivets on the lid. If you listen closely, something inside is breathing.
+  components:
+  - type: Sprite
+    sprite: PizReb/Weapons/his_grace.rsi
+    layers:
+    - map: [ "base" ]
+      state: icon
+    - map: [ "chorus" ]
+      state: chorus
+      shader: unshaded
+      visible: false
+  - type: Icon
+    sprite: PizReb/Weapons/his_grace.rsi
+    state: icon
+  - type: Item
+    sprite: PizReb/Weapons/his_grace.rsi
+    size: Ginormous
+    shape:
+    - 0,0,7,4
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.HisGraceVisuals.State:
+        base:
+          Dormant: { state: icon }
+          Awake: { state: icon-awake }
+          Hungry: { state: icon-hungry }
+          Starving: { state: icon-starving }
+      enum.HisGraceVisuals.Chorus:
+        chorus:
+          True: { visible: true }
+          False: { visible: false }
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 1.1
+    damage:
+      types:
+        Blunt: 9
+    soundHit:
+      path: /Audio/Weapons/smash.ogg
+  - type: ItemToggle
+    onUse: false
+    onActivate: false
+    predictable: false
+    soundActivate:
+      path: /Audio/Items/ratchet.ogg
+      params:
+        volume: -4
+    soundDeactivate:
+      path: /Audio/Weapons/block_metal1.ogg
+      params:
+        volume: -6
+  - type: PointLight
+    enabled: false
+    color: "#6BFF9E"
+    radius: 2.5
+    energy: 1.4
+    castShadows: false
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Items/toolbox_drop.ogg
+  - type: HisGrace
+    heal:
+      types:
+        Asphyxiation: -5
+        Toxin: -5
+        Blunt: -4
+        Slash: -4
+        Piercing: -4
+        Burn: -12
+    damageBonusPerFeed:
+      types:
+        Blunt: 5
+    ownerDevourDamage:
+      types:
+        Blunt: 200
+        Asphyxiation: 500
+        Poison: 300
+    feedStartSound:
+      path: /Audio/Effects/bite.ogg
+      params:
+        volume: -6
+    feedSound:
+      path: /Audio/Effects/desecration-02.ogg
+      params:
+        volume: -3
+    hungerWarningSound:
+      path: /Audio/Effects/church_bell1.ogg
+      params:
+        volume: -10
+        maxDistance: 7
+    ownerDevourSound:
+      path: /Audio/Effects/desecration-01.ogg
+      params:
+        volume: -2
+    music:
+      path: /Audio/PizReb/Weapons/his_grace_theme.ogg
+      params:
+        volume: -4
+        loop: true
+- type: entity
+  name: Choir of His Grace
+  parent: BaseToggleAction
+  id: PizRebActionHisGraceChoir
+  suffix: PizReb
+  description: Silence or resume the choir only you can hear.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    priority: -10
+    useDelay: 1
+  - type: Sprite
+    sprite: PizReb/Weapons/his_grace_music.rsi
+    layers:
+    - state: music-off
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: music-on
+      map: [ "enum.ActionVisuals.IconToggled" ]
+      visible: false
