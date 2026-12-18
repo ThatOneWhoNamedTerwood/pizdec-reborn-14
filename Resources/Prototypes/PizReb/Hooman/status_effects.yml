@@ -1,0 +1,12 @@
+- type: entity
+  parent: StatusEffectSlowdown
+  id: PizRebHoomanM1Slow
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  name: hooman m1 slow
+- type: entity
+  parent: StatusEffectSlowdown
+  id: PizRebHoomanViperSlow
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  name: hooman viper slow

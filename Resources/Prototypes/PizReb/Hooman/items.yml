@@ -1,0 +1,115 @@
+- type: entity
+  name: Viper
+  parent: BaseWeaponPistol
+  id: PizRebHoomanViper
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  description: A Viper pistol grown from muscle and nerve. Its magazine holds eight acid rounds.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Pistols/viper.rsi
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: PizRebHoomanViperMagazine
+        insertSound: /Audio/Weapons/Guns/MagIn/pistol_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/pistol_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - MagazinePistol
+            - MagazinePistolHighCapacity
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        priority: 1
+        whitelist:
+          tags:
+            - CartridgePistol
+- type: entity
+  name: acid Viper magazine
+  parent: BaseMagazinePistol
+  id: PizRebHoomanViperMagazine
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  description: An eight-round pistol magazine filled with acid rounds.
+  components:
+  - type: BallisticAmmoProvider
+    proto: PizRebHoomanViperCartridge
+    capacity: 8
+- type: entity
+  name: acid pistol cartridge
+  parent: BaseCartridgePistol
+  id: PizRebHoomanViperCartridge
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  description: A pistol cartridge with a caustic payload.
+  components:
+  - type: CartridgeAmmo
+    proto: PizRebHoomanViperBullet
+- type: entity
+  parent: BulletPistol
+  id: PizRebHoomanViperBullet
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  name: acid bullet
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Caustic: 12
+  - type: HoomanSlowOnHit
+    effect: PizRebHoomanViperSlow
+    multiplier: 0.95
+    duration: 4
+- type: entity
+  name: muscle bola
+  parent: BaseBola
+  id: PizRebHoomanBola
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  description: A bola woven from muscle and nerve. It slows whoever it catches by a quarter.
+  components:
+  - type: Sprite
+    sprite: PizReb/Mobs/hooman_bola.rsi
+    state: icon
+  - type: Item
+    sprite: PizReb/Mobs/hooman_bola.rsi
+  - type: Ensnaring
+    freeTime: 3
+    breakoutTime: 3.5
+    walkSpeed: 0.75
+    sprintSpeed: 0.75
+    staminaDamage: 0
+    canThrowTrigger: true
+    canMoveBreakout: true
+    maxEnsnares: 1
+  - type: TimedDespawn
+    lifetime: 30
+- type: entity
+  parent: MarkerBase
+  id: PizRebHoomanTrap
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  name: trap
+  description: A barely visible knot of muscle and nerve lying in wait.
+  components:
+  - type: Sprite
+    sprite: PizReb/Mobs/hooman_trap.rsi
+    drawdepth: FloorObjects
+    color: "#FFFFFF99"
+    layers:
+    - state: trap
+  - type: HoomanTrap
+    damage:
+      types:
+        Blunt: 35
+    stunDuration: 7
+    triggerRadius: 0.4
+    triggerSound:
+      path: /Audio/Effects/snap.ogg
+      params:
+        volume: -2
+  - type: TimedDespawn
+    lifetime: 60

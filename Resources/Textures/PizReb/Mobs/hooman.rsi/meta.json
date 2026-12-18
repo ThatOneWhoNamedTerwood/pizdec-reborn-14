@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created for PizReb",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "base",
+      "directions": 4
+    },
+    {
+      "name": "disguise-security",
+      "directions": 4
+    },
+    {
+      "name": "disguise-engineer",
+      "directions": 4
+    },
+    {
+      "name": "disguise-passenger",
+      "directions": 4
+    },
+    {
+      "name": "disguise-janitor",
+      "directions": 4
+    },
+    {
+      "name": "disguise-robber",
+      "directions": 4
+    },
+    {
+      "name": "disguise-doctor",
+      "directions": 4
+    }
+  ]
+}
