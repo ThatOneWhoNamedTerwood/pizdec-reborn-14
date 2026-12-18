@@ -32,9 +32,25 @@ public sealed partial class HisGraceComponent : Component
     [DataField]
     public int MusicThreshold = 5;
     [DataField]
+    public int HumanoidFeedBonus = 5;
+    [DataField]
+    public int OtherFeedBonus = 1;
+    [DataField]
+    public int HighDamageThreshold = 50;
+    [DataField]
+    public int HighDamageHumanoidBonus = 3;
+    [DataField]
+    public int VeryHighDamageThreshold = 75;
+    [DataField]
+    public int VeryHighHumanoidBonus = 1;
+    [DataField]
+    public int MaxDamage = 100;
+    [DataField, AutoNetworkedField]
+    public int BonusDamage;
+    [DataField]
     public DamageSpecifier Heal = new();
     [DataField]
-    public DamageSpecifier DamageBonusPerFeed = new();
+    public DamageSpecifier DamagePerBonusPoint = new();
     [DataField]
     public DamageSpecifier OwnerDevourDamage = new();
     [DataField]
@@ -72,7 +88,6 @@ public enum HisGraceState : byte
 public enum HisGraceVisuals : byte
 {
     State,
-    Chorus,
 }
 [Serializable, NetSerializable]
 public sealed partial class HisGraceFeedDoAfterEvent : SimpleDoAfterEvent;

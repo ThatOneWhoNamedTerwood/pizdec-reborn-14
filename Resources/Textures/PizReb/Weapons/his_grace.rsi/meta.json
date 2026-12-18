@@ -44,17 +44,6 @@
       ]
     },
     {
-      "name": "chorus",
-      "delays": [
-        [
-          0.16,
-          0.16,
-          0.16,
-          0.24
-        ]
-      ]
-    },
-    {
       "name": "inhand-left",
       "directions": 4
     },
@@ -76,22 +65,6 @@
     },
     {
       "name": "starving-inhand-right",
-      "directions": 4
-    },
-    {
-      "name": "chorus-inhand-left",
-      "directions": 4
-    },
-    {
-      "name": "chorus-inhand-right",
-      "directions": 4
-    },
-    {
-      "name": "chorus-starving-inhand-left",
-      "directions": 4
-    },
-    {
-      "name": "chorus-starving-inhand-right",
       "directions": 4
     }
   ]

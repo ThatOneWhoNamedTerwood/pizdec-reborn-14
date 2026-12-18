@@ -7,6 +7,7 @@ using Content.Shared.Gibbing;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
@@ -37,7 +38,6 @@ public sealed partial class HisGraceSystem : EntitySystem
     private static readonly Color AwakeColor = Color.FromHex("#6BFF9E");
     private static readonly Color HungryColor = Color.FromHex("#FFB347");
     private static readonly Color StarvingColor = Color.FromHex("#FF4D4D");
-    private static readonly Color ChorusColor = Color.FromHex("#FFD76A");
     [Dependency] private ActionContainerSystem _actionContainer = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -261,14 +261,12 @@ public sealed partial class HisGraceSystem : EntitySystem
     {
         var awake = _toggle.IsActivated(ent.Owner);
         var stage = awake ? ent.Comp.Stage : HisGraceState.Dormant;
-        var chorus = awake && ent.Comp.Consumed >= ent.Comp.MusicThreshold && ent.Comp.MusicEnabled;
         _appearance.SetData(ent.Owner, HisGraceVisuals.State, stage);
-        _appearance.SetData(ent.Owner, HisGraceVisuals.Chorus, chorus);
         var prefix = stage switch
         {
             HisGraceState.Dormant => null,
-            HisGraceState.Starving => chorus ? "chorus-starving" : "starving",
-            _ => chorus ? "chorus" : "awake",
+            HisGraceState.Starving => "starving",
+            _ => "awake",
         };
         _item.SetHeldPrefix(ent.Owner, prefix);
         if (!_light.TryGetLight(ent.Owner, out var light))
@@ -279,13 +277,28 @@ public sealed partial class HisGraceSystem : EntitySystem
             return;
         }
         _light.SetEnabled(ent.Owner, true, light);
-        var color = chorus ? ChorusColor : stage switch
+        _light.SetColor(ent.Owner, GetStageColor(stage), light);
+    }
+    private static Color GetStageColor(HisGraceState stage)
+    {
+        return stage switch
         {
             HisGraceState.Hungry => HungryColor,
             HisGraceState.Starving => StarvingColor,
             _ => AwakeColor,
         };
-        _light.SetColor(ent.Owner, color, light);
+    }
+    private static Color GetHungerColor(HisGraceComponent comp, float ratio)
+    {
+        if (ratio <= comp.StarvingThreshold)
+            return StarvingColor;
+        if (ratio <= comp.HungryThreshold)
+        {
+            var t = (ratio - comp.StarvingThreshold) / MathF.Max(0.001f, comp.HungryThreshold - comp.StarvingThreshold);
+            return Color.InterpolateBetween(StarvingColor, HungryColor, Math.Clamp(t, 0f, 1f));
+        }
+        var high = (ratio - comp.HungryThreshold) / MathF.Max(0.001f, 1f - comp.HungryThreshold);
+        return Color.InterpolateBetween(HungryColor, AwakeColor, Math.Clamp(high, 0f, 1f));
     }
     private bool TryGetHolder(EntityUid item, out EntityUid holder)
     {
@@ -300,9 +313,37 @@ public sealed partial class HisGraceSystem : EntitySystem
     }
     private void OnGetMeleeDamage(Entity<HisGraceComponent> ent, ref GetMeleeDamageEvent args)
     {
-        if (!_toggle.IsActivated(ent.Owner) || ent.Comp.Consumed <= 0)
+        if (!_toggle.IsActivated(ent.Owner) || ent.Comp.BonusDamage <= 0)
             return;
-        args.Damage += ent.Comp.DamageBonusPerFeed * (float)ent.Comp.Consumed;
+        args.Damage += ent.Comp.DamagePerBonusPoint * (float)ent.Comp.BonusDamage;
+    }
+    private static float GetBaseDamage(EntityUid uid, IEntityManager entMan)
+    {
+        return entMan.TryGetComponent<MeleeWeaponComponent>(uid, out var melee) ? melee.Damage.GetTotal().Float() : 0f;
+    }
+    private static float GetCurrentDamage(HisGraceComponent comp, EntityUid uid, IEntityManager entMan)
+    {
+        return MathF.Min(comp.MaxDamage, GetBaseDamage(uid, entMan) + comp.BonusDamage);
+    }
+    private static int GetFeedBonus(HisGraceComponent comp, bool humanoid, float currentDamage)
+    {
+        if (!humanoid)
+            return comp.OtherFeedBonus;
+        if (currentDamage > comp.VeryHighDamageThreshold)
+            return comp.VeryHighHumanoidBonus;
+        if (currentDamage > comp.HighDamageThreshold)
+            return comp.HighDamageHumanoidBonus;
+        return comp.HumanoidFeedBonus;
+    }
+    private void AddFeedBonus(Entity<HisGraceComponent> ent, bool humanoid)
+    {
+        var current = GetCurrentDamage(ent.Comp, ent.Owner, EntityManager);
+        var bonus = GetFeedBonus(ent.Comp, humanoid, current);
+        if (bonus <= 0)
+            return;
+        var baseDamage = GetBaseDamage(ent.Owner, EntityManager);
+        var maxBonus = Math.Max(0, (int)MathF.Round(ent.Comp.MaxDamage - baseDamage));
+        ent.Comp.BonusDamage = Math.Min(maxBonus, ent.Comp.BonusDamage + bonus);
     }
     private void OnMeleeHit(Entity<HisGraceComponent> ent, ref MeleeHitEvent args)
     {
@@ -374,6 +415,7 @@ public sealed partial class HisGraceSystem : EntitySystem
         var targetName = Identity.Name(target, EntityManager);
         var userName = Identity.Name(args.User, EntityManager);
         var wasLocked = ent.Comp.Consumed < ent.Comp.MusicThreshold;
+        var humanoid = HasComp<HumanoidProfileComponent>(target);
         _gibbing.Gib(target, dropGiblets: false, user: args.User);
         if (!TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target))
         {
@@ -381,6 +423,7 @@ public sealed partial class HisGraceSystem : EntitySystem
             return;
         }
         ent.Comp.Consumed++;
+        AddFeedBonus(ent, humanoid);
         ent.Comp.NextMeal = _timing.CurTime + TimeSpan.FromSeconds(CurrentFeedInterval(ent.Comp));
         SetStage(ent, HisGraceState.Awake, args.User);
         if (ent.Comp.FeedSound != null)
@@ -456,7 +499,6 @@ public sealed partial class HisGraceSystem : EntitySystem
         }
         if (ent.Comp.MusicActionEntity is { } action && Exists(action))
             _actions.SetToggled(action, ent.Comp.MusicEnabled);
-        ApplyVisuals(ent);
     }
     private void TryStartMusic(Entity<HisGraceComponent> ent, EntityUid owner)
     {
@@ -525,17 +567,14 @@ public sealed partial class HisGraceSystem : EntitySystem
             var remaining = ent.Comp.NextMeal - _timing.CurTime;
             if (remaining < TimeSpan.Zero)
                 remaining = TimeSpan.Zero;
-            args.PushMarkup(Loc.GetString("his-grace-examine-hunger", ("minutes", (int)remaining.TotalMinutes), ("seconds", remaining.Seconds)));
-            var baseDamage = TryComp<MeleeWeaponComponent>(ent.Owner, out var melee) ? melee.Damage.GetTotal().Float() : 0f;
-            var bonus = ent.Comp.DamageBonusPerFeed.GetTotal().Float();
-            var damage = (int)MathF.Round(baseDamage + bonus * ent.Comp.Consumed);
-            args.PushMarkup(Loc.GetString("his-grace-examine-consumed", ("count", ent.Comp.Consumed), ("damage", damage), ("bonus", (int)MathF.Round(bonus))));
+            var interval = CurrentFeedInterval(ent.Comp);
+            var ratio = interval > 0f ? Math.Clamp((float)(remaining.TotalSeconds / interval), 0f, 1f) : 0f;
+            var hungerText = Loc.GetString("his-grace-examine-hunger", ("minutes", (int)remaining.TotalMinutes), ("seconds", remaining.Seconds));
+            args.PushMarkup($"[color={GetHungerColor(ent.Comp, ratio).ToHexNoAlpha()}]{hungerText}[/color]");
+            var damage = (int)MathF.Round(GetCurrentDamage(ent.Comp, ent.Owner, EntityManager));
+            args.PushMarkup(Loc.GetString("his-grace-examine-consumed", ("count", ent.Comp.Consumed), ("damage", damage)));
             if (ent.Comp.Consumed >= ent.Comp.MusicThreshold)
                 args.PushMarkup(Loc.GetString(ent.Comp.MusicEnabled ? "his-grace-examine-music-on" : "his-grace-examine-music-off"));
-            else
-                args.PushMarkup(Loc.GetString("his-grace-examine-music-locked", ("threshold", ent.Comp.MusicThreshold), ("count", ent.Comp.Consumed)));
-            args.PushMarkup(Loc.GetString("his-grace-examine-feed-hint"));
-            args.PushMarkup(Loc.GetString("his-grace-examine-ward"));
         }
     }
 }

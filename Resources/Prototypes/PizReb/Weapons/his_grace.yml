@@ -1,5 +1,5 @@
 - type: entity
-  name: His Grace artistic toolbox
+  name: His Grace
   parent: BaseItem
   id: PizRebHisGrace
   suffix: PizReb
@@ -10,10 +10,6 @@
     layers:
     - map: [ "base" ]
       state: icon
-    - map: [ "chorus" ]
-      state: chorus
-      shader: unshaded
-      visible: false
   - type: Icon
     sprite: PizReb/Weapons/his_grace.rsi
     state: icon
@@ -31,10 +27,6 @@
           Awake: { state: icon-awake }
           Hungry: { state: icon-hungry }
           Starving: { state: icon-starving }
-      enum.HisGraceVisuals.Chorus:
-        chorus:
-          True: { visible: true }
-          False: { visible: false }
   - type: MeleeWeapon
     wideAnimationRotation: -135
     attackRate: 1.1
@@ -65,6 +57,16 @@
     sound:
       path: /Audio/Items/toolbox_drop.ogg
   - type: HisGrace
+    humanoidFeedBonus: 5
+    otherFeedBonus: 1
+    highDamageThreshold: 50
+    highDamageHumanoidBonus: 3
+    veryHighDamageThreshold: 75
+    veryHighHumanoidBonus: 1
+    maxDamage: 100
+    damagePerBonusPoint:
+      types:
+        Blunt: 1
     heal:
       types:
         Asphyxiation: -5
@@ -73,9 +75,6 @@
         Slash: -4
         Piercing: -4
         Burn: -12
-    damageBonusPerFeed:
-      types:
-        Blunt: 5
     ownerDevourDamage:
       types:
         Blunt: 200
@@ -99,7 +98,7 @@
       params:
         volume: -2
     music:
-      path: /Audio/PizReb/Weapons/his_grace_theme.ogg
+      path: /Audio/PizReb/Weapons/smiler.ogg
       params:
         volume: -4
         loop: true
