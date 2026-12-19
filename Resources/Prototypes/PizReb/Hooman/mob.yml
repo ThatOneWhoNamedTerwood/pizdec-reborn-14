@@ -3,8 +3,6 @@
   - BaseMob
   - MobDamageable
   - MobCombat
-  - MobAtmosStandard
-  - MobRespirator
   id: PizRebMobHooman
   suffix: PizReb
   name: Hooman
@@ -26,12 +24,6 @@
         base:
           Base: { state: base }
           Shroud: { state: base }
-          Security: { state: disguise-security }
-          Engineer: { state: disguise-engineer }
-          Passenger: { state: disguise-passenger }
-          Janitor: { state: disguise-janitor }
-          Robber: { state: disguise-robber }
-          Doctor: { state: disguise-doctor }
   - type: Fixtures
     fixtures:
       fix1:
@@ -82,13 +74,6 @@
     damage:
       types:
         Blunt: 20
-  - type: Hands
-    startingHands:
-      hand_left:
-        location: Left
-      hand_right:
-        location: Right
-  - type: ComplexInteraction
   - type: Speech
     speechSounds: Alto
   - type: Vocal
@@ -119,8 +104,6 @@
     baseSprintSpeed: 3.6
     shroudWalkSpeed: 3
     shroudSprintSpeed: 5.4
-    imitationWalkSpeed: 2.5
-    imitationSprintSpeed: 4.5
     shroudBreathInterval: 2
     baseAttackDamage:
       types:
@@ -128,12 +111,8 @@
     shroudAttackDamage:
       types:
         Blunt: 10
-    imitationAttackDamage:
-      types:
-        Caustic: 15
     baseAttackRate: 1
     shroudAttackRate: 0.1
-    imitationAttackRate: 0.6667
     meleeRange: 2.2
     meleeAngle: 40
     m1SlowMultiplier: 0.9
@@ -148,7 +127,8 @@
     dashSteps: 12
     dashStunDuration: 5
     movementAcceleration: 20
-    trapDistance: 1.5
+    imitationPolymorph: PizRebHoomanImitation
+    shiftEffect: PizRebHoomanShiftEffect
     shroudLaughSound:
       path: /Audio/Voice/Human/manlaugh1.ogg
       params:
@@ -158,23 +138,7 @@
       params:
         volume: 4
         maxDistance: 12
-    imitationSound:
-      path: /Audio/Effects/desecration-02.ogg
-      params:
-        volume: -4
     dashSound:
       path: /Audio/Effects/thudswoosh.ogg
-      params:
-        volume: -2
-    trapPlaceSound:
-      path: /Audio/Items/snap.ogg
-      params:
-        volume: -4
-    viperSound:
-      path: /Audio/Weapons/Guns/Cock/pistol_cock.ogg
-      params:
-        volume: -4
-    bolaSound:
-      path: /Audio/Weapons/bolathrow.ogg
       params:
         volume: -2

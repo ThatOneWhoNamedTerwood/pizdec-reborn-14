@@ -1,5 +1,6 @@
 using Content.Shared.Actions;
 using Content.Shared.Damage;
+using Content.Shared.Polymorph;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -11,8 +12,6 @@ public sealed partial class HoomanComponent : Component
 {
     [DataField, AutoNetworkedField]
     public HoomanState State = HoomanState.Base;
-    [DataField, AutoNetworkedField]
-    public HoomanDisguise Disguise = HoomanDisguise.Security;
     [DataField]
     public TimeSpan ShroudDuration = TimeSpan.FromSeconds(35);
     [DataField]
@@ -24,23 +23,15 @@ public sealed partial class HoomanComponent : Component
     [DataField]
     public float ShroudSprintSpeed = 5.4f;
     [DataField]
-    public float ImitationWalkSpeed = 2.5f;
-    [DataField]
-    public float ImitationSprintSpeed = 4.5f;
-    [DataField]
     public float ShroudBreathInterval = 2f;
     [DataField]
     public DamageSpecifier BaseAttackDamage = new();
     [DataField]
     public DamageSpecifier ShroudAttackDamage = new();
     [DataField]
-    public DamageSpecifier ImitationAttackDamage = new();
-    [DataField]
     public float BaseAttackRate = 1f;
     [DataField]
     public float ShroudAttackRate = 0.1f;
-    [DataField]
-    public float ImitationAttackRate = 0.6667f;
     [DataField]
     public float MeleeRange = 2.2f;
     [DataField]
@@ -70,7 +61,9 @@ public sealed partial class HoomanComponent : Component
     [DataField]
     public float MovementAcceleration = 20f;
     [DataField]
-    public float TrapDistance = 1.5f;
+    public ProtoId<PolymorphPrototype> ImitationPolymorph = "PizRebHoomanImitation";
+    [DataField]
+    public EntProtoId ShiftEffect = "PizRebHoomanShiftEffect";
     [ViewVariables]
     public EntityUid? ShroudActionEntity;
     [ViewVariables]
@@ -80,13 +73,11 @@ public sealed partial class HoomanComponent : Component
     [ViewVariables]
     public EntityUid? JuvenileActionEntity;
     [ViewVariables]
-    public EntityUid? TrapActionEntity;
-    [ViewVariables]
-    public EntityUid? ViperActionEntity;
-    [ViewVariables]
-    public EntityUid? BolaActionEntity;
+    public EntityUid? ShroudExitActionEntity;
     [DataField]
     public EntProtoId ShroudAction = "PizRebActionHoomanShroud";
+    [DataField]
+    public EntProtoId ShroudExitAction = "PizRebActionHoomanShroudExit";
     [DataField]
     public EntProtoId MockeryAction = "PizRebActionHoomanMockery";
     [DataField]
@@ -94,79 +85,21 @@ public sealed partial class HoomanComponent : Component
     [DataField]
     public EntProtoId JuvenileAction = "PizRebActionHoomanJuvenile";
     [DataField]
-    public EntProtoId TrapAction = "PizRebActionHoomanTrap";
-    [DataField]
-    public EntProtoId ViperAction = "PizRebActionHoomanViper";
-    [DataField]
-    public EntProtoId BolaAction = "PizRebActionHoomanBola";
-    [DataField]
-    public EntProtoId TrapEntity = "PizRebHoomanTrap";
-    [DataField]
-    public EntProtoId BolaEntity = "PizRebHoomanBola";
-    [DataField]
-    public EntProtoId ViperEntity = "PizRebHoomanViper";
-    [DataField]
     public SoundSpecifier? ShroudLaughSound;
     [DataField]
     public SoundSpecifier? ShroudBreathSound;
     [DataField]
-    public SoundSpecifier? ImitationSound;
-    [DataField]
     public SoundSpecifier? DashSound;
-    [DataField]
-    public SoundSpecifier? TrapPlaceSound;
-    [DataField]
-    public SoundSpecifier? ViperSound;
-    [DataField]
-    public SoundSpecifier? BolaSound;
-    [DataField]
-    public LocId ShroudQuote = "hooman-quote-ha-ha";
-    [DataField]
-    public LocId ImitationQuote = "hooman-quote-prepare-to-die";
-    [DataField]
-    public LocId JuvenileQuote = "hooman-quote-you-are-nothing";
-    [DataField]
-    public List<LocId> BaseMockeryQuotes = new()
-    {
-        "hooman-quote-weak",
-        "hooman-quote-best",
-        "hooman-quote-nothing",
-        "hooman-quote-rule",
-        "hooman-quote-laugh",
-    };
-    [DataField]
-    public List<LocId> ImitationMockeryQuotes = new()
-    {
-        "hooman-quote-weak",
-        "hooman-quote-best",
-        "hooman-quote-nothing",
-        "hooman-quote-rule",
-    };
     [ViewVariables]
     public TimeSpan ShroudEndTime;
     [ViewVariables]
     public TimeSpan NextBreath;
-    [ViewVariables]
-    public string? OriginalName;
-    [ViewVariables]
-    public string? OriginalDescription;
 }
 [Serializable, NetSerializable]
 public enum HoomanState : byte
 {
     Base,
     Shroud,
-    Imitation,
-}
-[Serializable, NetSerializable]
-public enum HoomanDisguise : byte
-{
-    Security,
-    Engineer,
-    Passenger,
-    Janitor,
-    Robber,
-    Doctor,
 }
 [Serializable, NetSerializable]
 public enum HoomanVisuals : byte
@@ -178,17 +111,9 @@ public enum HoomanVisualState : byte
 {
     Base,
     Shroud,
-    Security,
-    Engineer,
-    Passenger,
-    Janitor,
-    Robber,
-    Doctor,
 }
 public sealed partial class HoomanShroudEvent : InstantActionEvent;
+public sealed partial class HoomanShroudExitEvent : InstantActionEvent;
 public sealed partial class HoomanMockeryEvent : InstantActionEvent;
 public sealed partial class HoomanImitationEvent : InstantActionEvent;
 public sealed partial class HoomanJuvenileEvent : InstantActionEvent;
-public sealed partial class HoomanTrapEvent : InstantActionEvent;
-public sealed partial class HoomanViperEvent : InstantActionEvent;
-public sealed partial class HoomanBolaEvent : EntityTargetActionEvent;

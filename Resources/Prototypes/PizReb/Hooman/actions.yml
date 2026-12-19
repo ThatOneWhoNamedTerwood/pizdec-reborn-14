@@ -17,6 +17,23 @@
     event: !type:HoomanShroudEvent
 - type: entity
   parent: BaseAction
+  id: PizRebActionHoomanShroudExit
+  name: hooman-action-shroud-exit-name
+  description: hooman-action-shroud-exit-desc
+  suffix: PizReb
+  components:
+  - type: Action
+    useDelay: 0
+    itemIconStyle: BigAction
+    priority: 10
+  - type: Sprite
+    sprite: PizReb/Mobs/hooman_actions.rsi
+    layers:
+    - state: shroud
+  - type: InstantAction
+    event: !type:HoomanShroudExitEvent
+- type: entity
+  parent: BaseAction
   id: PizRebActionHoomanMockery
   name: hooman-action-mockery-name
   description: hooman-action-mockery-desc
@@ -66,56 +83,3 @@
     - state: juvenile
   - type: InstantAction
     event: !type:HoomanJuvenileEvent
-- type: entity
-  parent: BaseAction
-  id: PizRebActionHoomanTrap
-  name: hooman-action-trap-name
-  description: hooman-action-trap-desc
-  suffix: PizReb
-  components:
-  - type: Action
-    useDelay: 20
-    itemIconStyle: BigAction
-    priority: 10
-  - type: Sprite
-    sprite: PizReb/Mobs/hooman_actions.rsi
-    layers:
-    - state: trap
-  - type: InstantAction
-    event: !type:HoomanTrapEvent
-- type: entity
-  parent: BaseAction
-  id: PizRebActionHoomanViper
-  name: hooman-action-viper-name
-  description: hooman-action-viper-desc
-  suffix: PizReb
-  components:
-  - type: Action
-    useDelay: 20
-    itemIconStyle: BigAction
-    priority: 20
-  - type: Sprite
-    sprite: PizReb/Mobs/hooman_actions.rsi
-    layers:
-    - state: viper
-  - type: InstantAction
-    event: !type:HoomanViperEvent
-- type: entity
-  parent: BaseAction
-  id: PizRebActionHoomanBola
-  name: hooman-action-bola-name
-  description: hooman-action-bola-desc
-  suffix: PizReb
-  components:
-  - type: Action
-    useDelay: 20
-    itemIconStyle: BigAction
-    priority: 40
-  - type: Sprite
-    sprite: PizReb/Mobs/hooman_actions.rsi
-    layers:
-    - state: bola
-  - type: TargetAction
-    range: 8
-  - type: EntityTargetAction
-    event: !type:HoomanBolaEvent

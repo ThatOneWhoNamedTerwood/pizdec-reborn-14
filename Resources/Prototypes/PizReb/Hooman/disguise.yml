@@ -1,0 +1,10 @@
+- type: entity
+  parent: MobHuman
+  id: PizRebMobHoomanDisguise
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  name: John Human
+  description: An ordinary human. Nothing suspicious.
+  components:
+  - type: RandomHumanoidAppearance
+    randomizeName: false

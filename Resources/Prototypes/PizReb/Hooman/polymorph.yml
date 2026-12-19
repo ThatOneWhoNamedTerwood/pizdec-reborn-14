@@ -1,0 +1,25 @@
+- type: polymorph
+  id: PizRebHoomanImitation
+  configuration:
+    entity: PizRebMobHoomanDisguise
+    forced: false
+    inventory: None
+    transferDamage: false
+    transferName: false
+    transferHumanoidAppearance: false
+    revertOnCrit: false
+    revertOnDeath: true
+    revertOnDelete: true
+    delay: 0
+    revertConfirmationPopup: false
+    polymorphPopup: null
+    exitPolymorphPopup: null
+    effectProto: PizRebHoomanShiftEffect
+    polymorphSound:
+      path: /Audio/Effects/desecration-02.ogg
+      params:
+        volume: -4
+    exitPolymorphSound:
+      path: /Audio/Effects/desecration-01.ogg
+      params:
+        volume: -4

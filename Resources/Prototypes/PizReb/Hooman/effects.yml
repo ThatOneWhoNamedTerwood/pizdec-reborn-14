@@ -1,0 +1,44 @@
+- type: entity
+  id: PizRebHoomanShiftEffect
+  suffix: PizReb
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - sprite: Effects/spookysmoke.rsi
+      state: spookysmoke
+      color: "#2E1616DD"
+      map: [ "smoke" ]
+    - sprite: Effects/chronofield.rsi
+      state: chronofield
+      shader: unshaded
+      color: "#E84A4ACC"
+      scale: 4, 4
+      map: [ "field" ]
+    - sprite: Effects/gravityPulse.rsi
+      state: gravityPulse
+      shader: unshaded
+      color: "#F2C36A"
+      scale: 4, 4
+      map: [ "pulse" ]
+    - sprite: Effects/sparks.rsi
+      state: sparks
+      shader: unshaded
+      color: "#FFD27A"
+      scale: 4, 4
+      map: [ "sparks" ]
+  - type: AnimationPlayer
+  - type: EffectVisuals
+  - type: TimedDespawn
+    lifetime: 1.2
+  - type: PointLight
+    enabled: true
+    radius: 6
+    energy: 8
+    color: "#FF5C4D"
+    castShadows: false
+  - type: Tag
+    tags:
+    - HideContextMenu
